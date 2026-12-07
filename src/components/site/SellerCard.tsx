@@ -23,8 +23,8 @@ export function SellerCard({ seller }: { seller: Seller }) {
       </div>
       <div className="p-4">
         <div className="flex items-center gap-2">
-          <h3 className="font-medium">{seller.business_name}</h3>
-          <BadgeCheck className="h-4 w-4 text-primary" aria-label={t("common.verified")} />
+          <h3 className="min-w-0 truncate font-medium">{seller.business_name}</h3>
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary"><BadgeCheck className="h-3.5 w-3.5" />{t("home.verified")}</span>
         </div>
         <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
           <MapPin className="h-3.5 w-3.5" /> {seller.location}

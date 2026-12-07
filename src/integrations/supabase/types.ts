@@ -428,13 +428,18 @@ export type Database = {
       }
       orders: {
         Row: {
+          area: string | null
           created_at: string
           customer_id: string
           delivery_address: string
+          delivery_fee: number
           id: string
+          landmark: string | null
           notes: string | null
           order_number: string
           payment_method: string
+          payment_reference: string | null
+          payment_status: string
           phone: string
           seller_id: string
           status: string
@@ -443,13 +448,18 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          area?: string | null
           created_at?: string
           customer_id: string
           delivery_address: string
+          delivery_fee?: number
           id?: string
+          landmark?: string | null
           notes?: string | null
           order_number: string
           payment_method?: string
+          payment_reference?: string | null
+          payment_status?: string
           phone: string
           seller_id: string
           status?: string
@@ -457,13 +467,18 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          area?: string | null
           created_at?: string
           customer_id?: string
           delivery_address?: string
+          delivery_fee?: number
           id?: string
+          landmark?: string | null
           notes?: string | null
           order_number?: string
           payment_method?: string
+          payment_reference?: string | null
+          payment_status?: string
           phone?: string
           seller_id?: string
           status?: string
@@ -479,6 +494,28 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      platform_settings: {
+        Row: {
+          airtel_merchant_code: string
+          id: number
+          momo_merchant_code: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          airtel_merchant_code?: string
+          id?: number
+          momo_merchant_code?: string
+          updated_at?: string
+        }
+        Update: {
+          airtel_merchant_code?: string
+          id?: number
+          momo_merchant_code?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       products: {
         Row: {

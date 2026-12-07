@@ -15,6 +15,8 @@ import {
   ShieldCheck,
   Truck,
   ArrowRight,
+  CupSoda,
+  Package,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -60,7 +62,12 @@ const CATEGORY_ICONS: Record<string, typeof Smartphone> = {
   school: GraduationCap,
   "construction-hardware": Hammer,
   "garage-auto-parts": Wrench,
+  household: Sofa,
+  drinks: CupSoda,
+  "personal-care": Sparkles,
+  other: Package,
 };
+const MAIN_CATEGORIES = ["groceries", "household", "drinks", "personal-care", "electronics", "other"];
 
 function Home() {
   const { t } = useT();
@@ -134,7 +141,7 @@ function Home() {
         .from("sellers")
         .select("*")
         .eq("status", "approved")
-        .limit(4);
+        .limit(6);
       if (error) throw error;
       return (data ?? []) as unknown as Seller[];
     },
@@ -145,11 +152,8 @@ function Home() {
       <section className="hero-surface border-b border-border">
         <div className="container-page grid items-center gap-10 py-14 md:grid-cols-2 md:py-20">
           <div>
-            <span className="inline-flex items-center rounded-full border border-border bg-background px-3 py-1 text-xs font-medium text-muted-foreground">
-              {t("home.pilot")}
-            </span>
             <div key={activeSlide?.id ?? "static"} className="transition-opacity duration-700">
-              <h1 className="mt-5 text-4xl font-bold leading-tight md:text-5xl">
+              <h1 className="text-3xl font-bold leading-tight md:text-5xl">
                 {activeSlide?.headline || hero?.headline || t("home.headline")}
               </h1>
               <p className="mt-4 max-w-md text-base text-muted-foreground">
@@ -210,17 +214,17 @@ function Home() {
       </section>
 
 
-      <section className="container-page py-14">
+      <section className="container-page py-8 md:py-14">
         <h2 className="text-xl font-semibold">{t("home.categories")}</h2>
-        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
-          {(categories.data ?? []).map((category) => {
+        <div className="mt-5 grid grid-cols-3 gap-3 sm:grid-cols-6">
+          {MAIN_CATEGORIES.map((slug) => (categories.data ?? []).find((c) => c.slug === slug)).filter((c) => !!c).map((category) => {
             const Icon = CATEGORY_ICONS[category.slug] ?? ShoppingBasket;
             return (
               <Link
                 key={category.id}
                 to="/products"
-                search={{ category: category.slug, q: undefined }}
-                className="surface-card flex flex-col items-center gap-2 p-5 text-center transition-shadow hover:shadow-[var(--shadow-lift)]"
+                search={{ category: category.slug === "other" ? undefined : category.slug, q: undefined }}
+                className="surface-card flex flex-col items-center gap-2 p-3 text-center sm:p-5 transition-shadow hover:shadow-[var(--shadow-lift)]"
               >
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent text-accent-foreground">
                   <Icon className="h-5 w-5" />
@@ -232,6 +236,7 @@ function Home() {
         </div>
       </section>
 
+      {(featured.isLoading || (featured.data ?? []).length > 0) && (
       <section className="container-page pb-14">
         <div className="flex items-end justify-between">
           <h2 className="text-xl font-semibold">{t("home.featured")}</h2>
@@ -251,10 +256,12 @@ function Home() {
               ))}
         </div>
       </section>
+      )}
 
+      {(sellers.data ?? []).length > 0 && (
       <section className="container-page pb-14">
         <div className="flex items-end justify-between">
-          <h2 className="text-xl font-semibold">{t("home.featuredSellers")}</h2>
+          <h2 className="text-xl font-semibold">{t("home.shopsNear")}</h2>
           <Link to="/stores" className="inline-flex items-center gap-1 text-sm font-medium text-primary">
             {t("common.seeAll")} <ArrowRight className="h-4 w-4" />
           </Link>
@@ -265,6 +272,7 @@ function Home() {
           ))}
         </div>
       </section>
+      )}
 
       <section className="border-y border-border bg-secondary/40 py-14">
         <div className="container-page">

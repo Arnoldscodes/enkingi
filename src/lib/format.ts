@@ -1,5 +1,5 @@
 export function formatRWF(amount: number): string {
-  const value = new Intl.NumberFormat("en-RW", {
+  const value = new Intl.NumberFormat("en-US", {
     maximumFractionDigits: 0,
   }).format(amount);
   return `RWF ${value}`;

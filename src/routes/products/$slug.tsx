@@ -2,7 +2,7 @@ import { track } from "@/lib/analytics";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { BadgeCheck, MapPin, Minus, Plus, ShoppingCart, Loader2, Check } from "lucide-react";
+import { BadgeCheck, MapPin, MessageCircle, Minus, Plus, ShoppingCart, Loader2, Check } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { useCart } from "@/hooks/useCart";
 import type { Product } from "@/lib/types";
 import { useT, categoryName } from "@/lib/i18n";
+import { whatsappLink } from "@/lib/marketplace";
+import { ProductReviews } from "@/components/site/ProductReviews";
 
 export const Route = createFileRoute("/products/$slug")({
   head: ({ params }) => ({
@@ -53,7 +55,7 @@ function ProductPage() {
     queryFn: async (): Promise<Product | null> => {
       const { data, error } = await supabase
         .from("products")
-        .select("*, sellers(business_name, slug, status, location), categories(name, slug)")
+        .select("*, sellers(business_name, slug, status, location, phone), categories(name, slug)")
         .eq("slug", slug)
         .maybeSingle();
       if (error) throw error;
@@ -111,6 +113,22 @@ function ProductPage() {
       </div>
     );
   }
+
+  const sellerPhone = (item.sellers as { phone?: string } | null | undefined)?.phone;
+  const waHref = sellerPhone
+    ? whatsappLink(sellerPhone, t("product.waMsg", {
+        shop: item.sellers?.business_name ?? "",
+        qty: quantity,
+        title: item.title,
+        price: formatRWF(Number(item.price)),
+        total: formatRWF(Number(item.price) * quantity),
+      }))
+    : null;
+  const waButton = waHref && item.stock > 0 ? (
+    <Button asChild size="lg" variant="outline" className="border-primary text-primary">
+      <a href={waHref} target="_blank" rel="noopener noreferrer"><MessageCircle className="mr-2 h-4 w-4" />{t("product.whatsapp")}</a>
+    </Button>
+  ) : null;
 
   const handleAdd = () => {
     if (isBusy || cartLoading) return;
@@ -202,7 +220,13 @@ function ProductPage() {
             <Button size="lg" onClick={handleAdd} disabled={item.stock === 0 || isBusy || cartLoading}>
               <ShoppingCart className="mr-2 h-4 w-4" /> {t("product.addToCart")}
             </Button>
+            {waButton}
           </div>
+          {waHref && item.stock > 0 && (
+            <a href={waHref} target="_blank" rel="noopener noreferrer" className="mt-6 flex h-11 items-center justify-center gap-2 rounded-md bg-success text-sm font-medium text-success-foreground md:hidden">
+              <MessageCircle className="h-4 w-4" />{t("product.whatsapp")}
+            </a>
+          )}
 
           <p className="mt-4 text-xs text-muted-foreground">
             {t("product.deliveryNote")}
@@ -224,6 +248,8 @@ function ProductPage() {
           {addItem.isPending ? t("common.saving") : added ? t("product.added") : t("product.addToCart")}
         </Button>
       </div>
+
+      <ProductReviews productId={item.id} />
 
       {(related.data ?? []).length > 0 && (
         <section className="mt-16">
