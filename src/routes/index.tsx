@@ -223,7 +223,7 @@ function Home() {
               <Link
                 key={category.id}
                 to="/products"
-                search={{ category: category.slug === "other" ? undefined : category.slug, q: undefined }}
+                search={{ category: category.slug, q: undefined }}
                 className="surface-card flex flex-col items-center gap-2 p-3 text-center sm:p-5 transition-shadow hover:shadow-[var(--shadow-lift)]"
               >
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent text-accent-foreground">

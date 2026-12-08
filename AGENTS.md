@@ -17,3 +17,9 @@
 - Public categories use an explicit is_public flag; public reviews require an active product from an approved seller, so private catalog content stays restricted.
 - Guest contact and consent-gated analytics inserts remain available with database-enforced identity, format, size, and timestamp validation, rather than unconditional policies.
 - Storage reads allow owners, admins, references in published marketplace content, and the applicant or owning seller for CVs; resolved file links expire after ten minutes to limit private-document sharing.
+
+- Checkout uses the database-invoker place_marketplace_order transaction, with live product prices, one delivery charge per shop and atomic cart clearing; this prevents partial or duplicate orders.
+- Payment merchant codes live in admin-editable platform_settings; an unconfigured payment method is unavailable rather than using a made-up code.
+- Reviews require a delivered order item and remain unique per buyer/product; UI eligibility is backed by database policies.
+- Customer tracking maps legacy order statuses onto four display steps; stored historical statuses remain unchanged.
+- Household and personal-care browse filters include legacy home and beauty categories; Other includes non-main categories without moving existing products.

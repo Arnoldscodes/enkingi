@@ -6,6 +6,7 @@ import { formatRWF } from "@/lib/format";
 import { useT, categoryName } from "@/lib/i18n";
 import { useAuth } from "@/hooks/useAuth";
 import { Skeleton } from "@/components/ui/skeleton";
+import { DELIVERY_FEE } from "@/lib/marketplace";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/cart")({
@@ -26,6 +27,7 @@ function CartPage() {
   const { t } = useT();
   const { items, subtotal, updateQuantity, removeItem, isLoading, isBusy, error, retry } = useCart();
   const { user } = useAuth();
+  const deliveryFee = new Set(items.map(row => row.products?.seller_id).filter(Boolean)).size * DELIVERY_FEE;
   const onError = (error: Error) => toast.error(error.message);
   if (error) return <div className="container-page py-10"><p>{t("mobile.cartError")}</p><Button onClick={retry} className="mt-4">{t("error.retry")}</Button></div>;
   if (isLoading) return <div className="container-page space-y-4 py-10"><Skeleton className="h-8 w-40" /><Skeleton className="h-32 w-full" /><Skeleton className="h-32 w-full" /></div>;
@@ -117,12 +119,13 @@ function CartPage() {
           </div>
           <div className="mt-2 flex justify-between text-sm">
             <span className="text-muted-foreground">{t("cart.delivery")}</span>
-            <span className="font-medium">{t("cart.free")}</span>
+            <span className="font-medium">{formatRWF(deliveryFee)}</span>
           </div>
           <div className="mt-4 flex justify-between border-t border-border pt-4 text-base font-semibold">
             <span>{t("common.total")}</span>
-            <span className="text-primary">{formatRWF(subtotal)}</span>
+            <span className="text-primary">{formatRWF(subtotal + deliveryFee)}</span>
           </div>
+          <p className="mt-3 text-xs text-muted-foreground">{t("checkout.perShop")}</p>
           <Button asChild className="mt-6 h-12 w-full" size="lg" disabled={isBusy}>
             {user ? <Link to="/checkout">{t("cart.checkout")}</Link> : <Link to="/auth" search={{ next: "checkout" }}>{t("mobile.signInCheckout")}</Link>}
           </Button>

@@ -65,12 +65,16 @@ function ProductsPage() {
         .from("products")
         .select("*, sellers(business_name, slug, status, location), categories(name, slug)")
         .eq("is_active", true)
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false }).limit(40);
 
       if (q) query = query.ilike("title", `%${q}%`);
       if (category) {
-        const match = (categories.data ?? []).find((c) => c.slug === category);
-        if (match) query = query.eq("category_id", match.id);
+        const aliases = category === "household" ? ["household", "home"] : category === "personal-care" ? ["personal-care", "beauty"] : [category];
+        const matches = (categories.data ?? []).filter(c => aliases.includes(c.slug));
+        if (category === "other") {
+          const mainIds = (categories.data ?? []).filter(c => ["groceries", "household", "home", "drinks", "personal-care", "beauty", "electronics"].includes(c.slug)).map(c => c.id);
+          if (mainIds.length) query = query.or(`category_id.is.null,category_id.not.in.(${mainIds.join(",")})`);
+        } else if (matches.length) query = query.in("category_id", matches.map(c => c.id));
       }
       const { data, error } = await query;
       if (error) throw error;

@@ -63,7 +63,7 @@ const en = {
   "common.all": "All",
 
   // Home
-  "home.pilot": "Pilot_Ruyenzi_Kigali",
+  "home.pilot": "Ruyenzi, Kigali",
   "home.headline": "Fair Prices From Your Neighborhood",
   "home.subtitle": "Discover trusted businesses in Ruyenzi and shop with confidence.",
   "home.shopNow": "Shop Now",
@@ -126,7 +126,7 @@ const en = {
   "cart.summary": "Order summary",
   "cart.subtotal": "Subtotal",
   "cart.delivery": "Delivery (Ruyenzi)",
-  "cart.free": "Free during pilot",
+  "cart.free": "Calculated at checkout",
   "cart.checkout": "Proceed to checkout",
 
   // Checkout
@@ -234,7 +234,7 @@ const en = {
 
   // Careers
   "careers.title": "Careers in Ruyenzi",
-  "careers.subtitle": "Jobs posted by verified businesses on eNkingi. Pilot limited to Ruyenzi, Kigali.",
+  "careers.subtitle": "Jobs posted by verified businesses in Ruyenzi, Kigali.",
   "careers.search": "Search job title, business or type",
   "careers.none": "No opportunities available yet.",
   "careers.openings": "{n} openings",
@@ -411,7 +411,7 @@ const rw: Record<TranslationKey, string> = {
   "common.outOfStock": "Byashize",
   "common.all": "Byose",
 
-  "home.pilot": "Igerageza_Ruyenzi_Kigali",
+  "home.pilot": "Ruyenzi, Kigali",
   "home.headline": "Ibiciro Biboneye Biva Hafi Yawe",
   "home.subtitle": "Menya ubucuruzi bwizewe i Ruyenzi, uhahe ufite icyizere.",
   "home.shopNow": "Haha Ubu",
@@ -470,7 +470,7 @@ const rw: Record<TranslationKey, string> = {
   "cart.summary": "Incamake y'ibyo utumije",
   "cart.subtotal": "Igiteranyo gito",
   "cart.delivery": "Kugeza (Ruyenzi)",
-  "cart.free": "Ni ubuntu mu gihe cy'igerageza",
+  "cart.free": "Kibarwa igihe wishyura",
   "cart.checkout": "Komeza wishyure",
 
   "checkout.title": "Kwemeza ibyo utumije",
@@ -571,7 +571,7 @@ const rw: Record<TranslationKey, string> = {
   "seller.dashboard": "Jya ku kibaho cy'umucuruzi",
 
   "careers.title": "Akazi ku Ruyenzi",
-  "careers.subtitle": "Akazi gatangwa n'ubucuruzi bwemejwe kuri eNkingi. Igerageza rikorerwa i Ruyenzi, Kigali gusa.",
+  "careers.subtitle": "Akazi gatangwa n'ubucuruzi bwemejwe ku Ruyenzi, Kigali.",
   "careers.search": "Shakisha izina ry'akazi, ubucuruzi cyangwa ubwoko",
   "careers.none": "Nta kazi karaboneka ubu.",
   "careers.openings": "Imyanya {n}",

@@ -2,5 +2,8 @@
 - [x] Mobile-only Home, Categories, Search, Cart and Account navigation.
 - [x] Shared persistent guest/customer cart and sign-in synchronization.
 - [x] Sticky purchase bar, mobile browsing, cart and checkout improvements.
-- [x] Verify guest and signed-in shopping, persistence, navigation and desktop layout (320–1280px); checkout access checked without placing a live order.- [ ] Marketplace upgrade: home shops/categories, WhatsApp order, checkout fee + MoMo (code 2321130) / Airtel, simple order steps, reviews, return policy, contact WhatsApp
-- [ ] Airtel Money merchant code (waiting on owner)
+- [x] Verify guest and signed-in shopping, persistence, navigation and desktop layout (320–1280px); checkout access checked without placing a live order.
+- [ ] Marketplace upgrade: home shops/categories, WhatsApp order, checkout fee + MoMo (code 2321130) / Airtel, simple order steps, reviews, return policy, contact WhatsApp
+- [x] Airtel Money merchant code supplied: 2321130
+
+- [ ] Confirm proposed return limits and refund terms (waiting on owner)
