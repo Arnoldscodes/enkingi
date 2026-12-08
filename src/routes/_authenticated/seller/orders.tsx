@@ -1,12 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useMySeller } from "@/hooks/useMySeller";
 import { formatDate, formatRWF } from "@/lib/format";
+import { useT } from "@/lib/i18n";
 import { ORDER_STATUS_LABEL, type Order, type OrderStatus } from "@/lib/types";
 
 export const Route = createFileRoute("/_authenticated/seller/orders")({
@@ -23,18 +24,17 @@ export const Route = createFileRoute("/_authenticated/seller/orders")({
   component: SellerOrders,
 });
 
-const NEXT_ACTIONS: Partial<Record<OrderStatus, { label: string; status: OrderStatus }[]>> = {
-  placed: [
-    { label: "Accept", status: "accepted" },
-    { label: "Reject", status: "rejected" },
-  ],
-  accepted: [{ label: "Mark preparing", status: "preparing" }],
-  preparing: [{ label: "Mark ready", status: "ready" }],
-  ready: [{ label: "Out for delivery", status: "out_for_delivery" }],
-  out_for_delivery: [{ label: "Mark delivered", status: "delivered" }],
+const NEXT_ACTIONS: Partial<Record<OrderStatus, OrderStatus[]>> = {
+  placed: ["preparing", "rejected"],
+  accepted: ["preparing"],
+  preparing: ["out_for_delivery"],
+  ready: ["out_for_delivery"],
+  out_for_delivery: ["delivered"],
 };
 
 function SellerOrders() {
+  const { t } = useT();
+  const [busyId, setBusyId] = useState<string | null>(null);
   const seller = useMySeller();
   const queryClient = useQueryClient();
 
@@ -42,10 +42,12 @@ function SellerOrders() {
     queryKey: ["seller-orders-full", seller.data?.id],
     enabled: !!seller.data?.id,
     queryFn: async (): Promise<Order[]> => {
+      const id = seller.data?.id;
+      if (!id) return [];
       const { data, error } = await supabase
         .from("orders")
         .select("*, order_items(*)")
-        .eq("seller_id", seller.data!.id)
+        .eq("seller_id", id)
         .order("created_at", { ascending: false });
       if (error) throw error;
       return (data ?? []) as unknown as Order[];
@@ -61,7 +63,7 @@ function SellerOrders() {
         "postgres_changes",
         { event: "*", schema: "public", table: "orders", filter: `seller_id=eq.${sellerId}` },
         (payload) => {
-          if (payload.eventType === "INSERT") toast.success("New order received");
+          if (payload.eventType === "INSERT") toast.success(t("seller.newOrder"));
           void queryClient.invalidateQueries({ queryKey: ["seller-orders-full", sellerId] });
         },
       )
@@ -69,24 +71,25 @@ function SellerOrders() {
     return () => {
       void supabase.removeChannel(channel);
     };
-  }, [sellerId, queryClient]);
+  }, [sellerId, queryClient, t]);
 
-  const setStatus = async (orderId: string, status: OrderStatus) => {
-    const { error } = await supabase.from("orders").update({ status }).eq("id", orderId);
-    if (error) {
-      toast.error(error.message);
-      return;
-    }
-    toast.success(`Order marked ${ORDER_STATUS_LABEL[status].toLowerCase()}`);
+  const updateOrder = async (orderId: string, patch: { status?: OrderStatus; payment_status?: string }) => {
+    if (busyId) return;
+    setBusyId(orderId);
+    const { error } = await supabase.from("orders").update(patch).eq("id", orderId).select("id").single();
+    setBusyId(null);
+    if (error) { toast.error(error.message); return; }
+    toast.success(t("common.saved"));
     void queryClient.invalidateQueries({ queryKey: ["seller-orders-full", seller.data?.id] });
+    void queryClient.invalidateQueries({ queryKey: ["order", orderId] });
   };
 
   if (!seller.isLoading && !seller.data) {
     return (
       <div className="container-page py-20 text-center">
-        <h1 className="text-xl font-semibold">Register your business first</h1>
+        <h1 className="text-xl font-semibold">{t("seller.registerFirst")}</h1>
         <Button asChild className="mt-6">
-          <Link to="/become-a-seller">Become a seller</Link>
+          <Link to="/become-a-seller">{t("nav.sell")}</Link>
         </Button>
       </div>
     );
@@ -94,7 +97,7 @@ function SellerOrders() {
 
   return (
     <div className="container-page py-10">
-      <h1 className="text-2xl font-bold">Orders</h1>
+      <h1 className="text-2xl font-bold">{t("orders.title")}</h1>
       <div className="mt-8 space-y-4">
         {(orders.data ?? []).map((order) => (
           <div key={order.id} className="surface-card p-5">
@@ -107,7 +110,7 @@ function SellerOrders() {
               </div>
               <div className="flex items-center gap-3">
                 <span className="font-semibold text-primary">{formatRWF(Number(order.total))}</span>
-                <Badge variant="secondary">{ORDER_STATUS_LABEL[order.status] ?? order.status}</Badge>
+                <Badge variant="secondary">{t(`status.${order.status}`)}</Badge>
               </div>
             </div>
 
@@ -119,22 +122,30 @@ function SellerOrders() {
               ))}
             </ul>
 
+            <p className="mt-3 text-sm">{t("order.payment")}: {order.payment_method === "mtn_momo" ? "MTN MoMo" : order.payment_method === "airtel_money" ? "Airtel Money" : order.payment_method === "mobile_money" ? t("order.momo") : t("order.cod")}</p>
+            <p className="mt-1 text-sm font-medium text-primary">{t(`pay.${order.payment_status ?? "not_required"}`)}</p>
+            {order.payment_reference && <p className="mt-1 break-all text-sm text-muted-foreground">{t("order.txid")}: {order.payment_reference}</p>}
+            {order.payment_status === "pending_verification" && <div className="mt-3 flex flex-wrap gap-2">
+              <Button size="sm" disabled={!!busyId} onClick={() => void updateOrder(order.id, {payment_status: "verified"})}>{t("seller.verifyPayment")}</Button>
+              <Button size="sm" variant="outline" disabled={!!busyId} onClick={() => void updateOrder(order.id, {payment_status: "rejected"})}>{t("seller.rejectPayment")}</Button>
+            </div>}
             <div className="mt-4 flex flex-wrap gap-2">
               {(NEXT_ACTIONS[order.status] ?? []).map((action) => (
                 <Button
-                  key={action.status}
+                  key={action}
                   size="sm"
-                  variant={action.status === "rejected" ? "outline" : "default"}
-                  onClick={() => void setStatus(order.id, action.status)}
+                  variant={action === "rejected" ? "outline" : "default"}
+                  disabled={!!busyId}
+                  onClick={() => void updateOrder(order.id, {status: action})}
                 >
-                  {action.label}
+                  {t(`status.${action}`)}
                 </Button>
               ))}
             </div>
           </div>
         ))}
         {(orders.data ?? []).length === 0 && (
-          <p className="text-sm text-muted-foreground">No orders yet.</p>
+          <p className="text-sm text-muted-foreground">{t("orders.empty")}</p>
         )}
       </div>
     </div>

@@ -7,6 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDate, formatRWF } from "@/lib/format";
 import { ORDER_STATUS_LABEL, TRACKING_STEPS, type Order } from "@/lib/types";
+import { DISPLAY_STEPS, displayStepIndex } from "@/lib/marketplace";
+import { DeliveredReviews } from "@/components/site/DeliveredReviews";
+import { useAuth } from "@/hooks/useAuth";
 import { useT, categoryName } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/orders/$orderId")({
@@ -26,6 +29,7 @@ export const Route = createFileRoute("/_authenticated/orders/$orderId")({
 function OrderDetail() {
   const { t } = useT();
   const { orderId } = Route.useParams();
+  const { user } = useAuth();
 
   const order = useQuery({
     queryKey: ["order", orderId],
@@ -71,7 +75,7 @@ function OrderDetail() {
 
   const data = order.data;
   const rejected = data.status === "rejected";
-  const currentIndex = TRACKING_STEPS.indexOf(data.status);
+  const currentIndex = displayStepIndex(data.status);
 
   return (
     <div className="container-page py-10">
@@ -90,7 +94,7 @@ function OrderDetail() {
             </p>
           ) : (
             <ol className="mt-6 space-y-6">
-              {TRACKING_STEPS.map((step, index) => {
+              {DISPLAY_STEPS.map((step, index) => {
                 const done = index <= currentIndex;
                 return (
                   <li key={step} className="flex items-start gap-3">
@@ -138,6 +142,7 @@ function OrderDetail() {
               </li>
             ))}
           </ul>
+          {data.status === "delivered" && data.customer_id === user?.id && <DeliveredReviews items={data.order_items ?? []} />}
         </div>
 
         <aside className="surface-card h-fit p-6 text-sm">
@@ -145,8 +150,11 @@ function OrderDetail() {
           <p className="mt-3 text-muted-foreground">{data.delivery_address}</p>
           <p className="text-muted-foreground">{data.phone}</p>
           <p className="mt-3 text-muted-foreground">
-            {t("order.payment")}: {data.payment_method === "mobile_money" ? t("order.momo") : t("order.cod")}
+            {t("order.payment")}: {data.payment_method === "airtel_money" ? t("order.airtel") : data.payment_method === "mtn_momo" ? t("order.mtn") : data.payment_method === "mobile_money" ? t("order.momo") : t("order.cod")}
           </p>
+          <p className="mt-2 font-medium text-primary">{t(`pay.${data.payment_status ?? "not_required"}`)}</p>
+          {data.payment_reference && <p className="mt-2 break-all text-muted-foreground">{t("order.txid")}: {data.payment_reference}</p>}
+          {!!data.area && <div className="mt-3 flex justify-between gap-2"><span>{t("order.deliveryFee")}</span><span>{formatRWF(Number(data.delivery_fee ?? 0))}</span></div>}
           <div className="mt-4 flex justify-between border-t border-border pt-4 font-semibold">
             <span>{t("common.total")}</span>
             <span className="text-primary">{formatRWF(Number(data.total))}</span>

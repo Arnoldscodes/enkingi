@@ -16,6 +16,7 @@ import { Route as CareersRouteImport } from './routes/careers'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as ReturnPolicyRouteImport } from './routes/return-policy'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedBecomeASellerRouteImport } from './routes/_authenticated/become-a-seller'
 import { Route as AuthenticatedCheckoutRouteImport } from './routes/_authenticated/checkout'
@@ -64,6 +65,11 @@ const ContactRoute = ContactRouteImport.update({
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReturnPolicyRoute = ReturnPolicyRouteImport.update({
+  id: '/return-policy',
+  path: '/return-policy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
@@ -157,6 +163,7 @@ export interface FileRoutesByFullPath {
   '/cart': typeof CartRoute
   '/contact': typeof ContactRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/return-policy': typeof ReturnPolicyRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/become-a-seller': typeof AuthenticatedBecomeASellerRoute
   '/checkout': typeof AuthenticatedCheckoutRoute
@@ -180,6 +187,7 @@ export interface FileRoutesByTo {
   '/cart': typeof CartRoute
   '/contact': typeof ContactRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/return-policy': typeof ReturnPolicyRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/become-a-seller': typeof AuthenticatedBecomeASellerRoute
   '/checkout': typeof AuthenticatedCheckoutRoute
@@ -205,6 +213,7 @@ export interface FileRoutesById {
   '/cart': typeof CartRoute
   '/contact': typeof ContactRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/return-policy': typeof ReturnPolicyRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/become-a-seller': typeof AuthenticatedBecomeASellerRoute
   '/_authenticated/checkout': typeof AuthenticatedCheckoutRoute
@@ -230,6 +239,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/contact'
     | '/reset-password'
+    | '/return-policy'
     | '/admin'
     | '/become-a-seller'
     | '/checkout'
@@ -253,6 +263,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/contact'
     | '/reset-password'
+    | '/return-policy'
     | '/admin'
     | '/become-a-seller'
     | '/checkout'
@@ -277,6 +288,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/contact'
     | '/reset-password'
+    | '/return-policy'
     | '/_authenticated/admin'
     | '/_authenticated/become-a-seller'
     | '/_authenticated/checkout'
@@ -302,6 +314,7 @@ export interface RootRouteChildren {
   CartRoute: typeof CartRoute
   ContactRoute: typeof ContactRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ReturnPolicyRoute: typeof ReturnPolicyRoute
   ProductsSlugRoute: typeof ProductsSlugRoute
   StoresSlugRoute: typeof StoresSlugRoute
   ProductsIndexRoute: typeof ProductsIndexRoute
@@ -357,6 +370,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/return-policy': {
+      id: '/return-policy'
+      path: '/return-policy'
+      fullPath: '/return-policy'
+      preLoaderRoute: typeof ReturnPolicyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin': {
@@ -506,6 +526,7 @@ const rootRouteChildren: RootRouteChildren = {
   CartRoute: CartRoute,
   ContactRoute: ContactRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ReturnPolicyRoute: ReturnPolicyRoute,
   ProductsSlugRoute: ProductsSlugRoute,
   StoresSlugRoute: StoresSlugRoute,
   ProductsIndexRoute: ProductsIndexRoute,

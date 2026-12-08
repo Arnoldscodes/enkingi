@@ -125,7 +125,7 @@ function ProductPage() {
       }))
     : null;
   const waButton = waHref && item.stock > 0 ? (
-    <Button asChild size="lg" variant="outline" className="border-primary text-primary">
+    <Button asChild size="lg" className="bg-success text-success-foreground hover:bg-success/90">
       <a href={waHref} target="_blank" rel="noopener noreferrer"><MessageCircle className="mr-2 h-4 w-4" />{t("product.whatsapp")}</a>
     </Button>
   ) : null;

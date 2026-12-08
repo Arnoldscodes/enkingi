@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { HomepageManager } from "@/components/admin/HomepageManager";
+import { PaymentSettings } from "@/components/admin/PaymentSettings";
 import { AnalyticsPanel } from "@/components/admin/AnalyticsPanel";
 import { useAuth } from "@/hooks/useAuth";
 import { formatDate, formatRWF } from "@/lib/format";
@@ -202,14 +203,17 @@ function AdminPage() {
       </div>
 
       <Tabs defaultValue="sellers" className="mt-8">
-        <TabsList>
+        <TabsList className="h-auto max-w-full flex-wrap">
           <TabsTrigger value="sellers">Sellers</TabsTrigger>
           <TabsTrigger value="products">Products</TabsTrigger>
           <TabsTrigger value="orders">Orders</TabsTrigger>
           <TabsTrigger value="jobs">Jobs</TabsTrigger>
           <TabsTrigger value="homepage">Homepage</TabsTrigger>
+          <TabsTrigger value="payments">Payments</TabsTrigger>
           <TabsTrigger value="analytics">Analytics</TabsTrigger>
         </TabsList>
+
+        <TabsContent value="payments" className="mt-6"><PaymentSettings /></TabsContent>
 
         <TabsContent value="analytics" className="mt-6">
           <AnalyticsPanel />

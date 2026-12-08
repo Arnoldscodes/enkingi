@@ -79,6 +79,7 @@ export function Footer() {
                 {CONTACT_PHONE}
               </a>
             </li>
+            <li><Link to="/return-policy" className="hover:text-foreground">{t("footer.returns")}</Link></li>
             <li>{t("footer.delivery")}</li>
           </ul>
         </div>

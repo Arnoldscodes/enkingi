@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Mail, MapPin, Phone, Send } from "lucide-react";
+import { Mail, MapPin, Phone, Send, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -151,6 +151,7 @@ function ContactPage() {
               {CONTACT_PHONE}
             </a>
           </div>
+          <Button asChild className="w-full"><a href="https://wa.me/250791861439" target="_blank" rel="noopener noreferrer"><MessageCircle className="h-4 w-4" />{t("contact.whatsapp")}</a></Button>
           <div>
             <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent text-accent-foreground">
               <MapPin className="h-5 w-5" />

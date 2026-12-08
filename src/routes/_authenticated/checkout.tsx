@@ -11,8 +11,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useAuth } from "@/hooks/useAuth";
 import { useCart } from "@/hooks/useCart";
-import { formatRWF, generateOrderNumber } from "@/lib/format";
+import { formatRWF } from "@/lib/format";
 import { useT, categoryName } from "@/lib/i18n";
+import { DELIVERY_FEE, needsTransactionId } from "@/lib/marketplace";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export const Route = createFileRoute("/_authenticated/checkout")({
@@ -37,10 +38,12 @@ function CheckoutPage() {
   const { user } = useAuth();
   const { items, subtotal, invalidate, isLoading, isBusy, error: cartError, retry } = useCart();
   const navigate = useNavigate();
-  const [address, setAddress] = useState("");
+  const [address, setAddress] = useState("Ruyenzi");
+  const [landmark, setLandmark] = useState("");
+  const [reference, setReference] = useState("");
   const [phone, setPhone] = useState("");
   const [notes, setNotes] = useState("");
-  const [payment, setPayment] = useState("mobile_money");
+  const [payment, setPayment] = useState("cash_on_delivery");
   const [placing, setPlacing] = useState(false);
 
   const profile = useQuery({
@@ -60,10 +63,21 @@ function CheckoutPage() {
 
   useEffect(() => {
     if (profile.data) {
-      setAddress((prev) => prev || profile.data?.address || "");
+      setLandmark((prev) => prev || profile.data?.address || "");
       setPhone((prev) => prev || profile.data?.phone || "");
     }
   }, [profile.data]);
+
+  const settings = useQuery({queryKey: ["payment-settings"], queryFn: async () => {
+    const { data, error } = await supabase.from("platform_settings").select("*").eq("id", 1).single();
+    if (error) throw error;
+    return data;
+  }});
+  const shopCount = new Set(items.map(row => row.products?.seller_id).filter(Boolean)).size;
+  const deliveryFee = shopCount * DELIVERY_FEE;
+  const orderTotal = subtotal + deliveryFee;
+  const merchantCode = payment === "mtn_momo" ? settings.data?.momo_merchant_code : settings.data?.airtel_merchant_code;
+  const submitting = useRef(false);
 
   const startedRef = useRef(false);
   useEffect(() => {
@@ -75,62 +89,30 @@ function CheckoutPage() {
 
   const placeOrder = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!user || items.length === 0 || placing || isLoading || isBusy) return;
+    if (!user || items.length === 0 || submitting.current || isLoading || isBusy) return;
+    submitting.current = true;
     setPlacing(true);
-
     try {
-      const bySeller = new Map<string, typeof items>();
-      for (const row of items) {
-        const sellerId = row.products?.seller_id;
-        if (!sellerId) continue;
-        bySeller.set(sellerId, [...(bySeller.get(sellerId) ?? []), row]);
-      }
-
-      let firstOrderId = "";
-      for (const [sellerId, sellerItems] of bySeller) {
-        const total = sellerItems.reduce(
-          (sum, row) => sum + row.quantity * Number(row.products?.price ?? 0),
-          0,
-        );
-        const { data: order, error } = await supabase
-          .from("orders")
-          .insert({
-            order_number: generateOrderNumber(),
-            customer_id: user.id,
-            seller_id: sellerId,
-            delivery_address: address,
-            phone,
-            payment_method: payment,
-            notes: notes || null,
-            total,
-            status: "placed",
-          })
-          .select("id")
-          .single();
-        if (error) throw error;
-        firstOrderId = firstOrderId || order.id;
-
-        const { error: itemsError } = await supabase.from("order_items").insert(
-          sellerItems.map((row) => ({
-            order_id: order.id,
-            product_id: row.product_id,
-            title: row.products?.title ?? "Product",
-            unit_price: Number(row.products?.price ?? 0),
-            quantity: row.quantity,
-            image_url: row.products?.images?.[0] ?? null,
-          })),
-        );
-        if (itemsError) throw itemsError;
-      }
-
-      track("purchase", { quantity: items.length, value: subtotal });
-      await supabase.from("cart_items").delete().eq("user_id", user.id);
+      const { data: orderIds, error } = await supabase.rpc("place_marketplace_order", {
+        _area: address,
+        _landmark: landmark,
+        _phone: phone,
+        _payment_method: payment,
+        _payment_reference: needsTransactionId(payment) ? reference : "",
+        _notes: notes,
+      });
+      if (error) throw error;
+      const firstOrderId = orderIds?.[0];
+      if (!firstOrderId) throw new Error(t("checkout.failed"));
+      track("purchase", { quantity: items.length, value: orderTotal });
       await invalidate();
       toast.success(t("checkout.success"));
-      void navigate({ to: "/orders/$orderId", params: { orderId: firstOrderId } });
+      if (orderIds.length > 1) void navigate({ to: "/orders" });
+      else void navigate({ to: "/orders/$orderId", params: { orderId: firstOrderId } });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t("checkout.failed"));
     } finally {
+      submitting.current = false;
       setPlacing(false);
     }
   };
@@ -156,14 +138,14 @@ function CheckoutPage() {
       <form onSubmit={placeOrder} className="mt-8 grid gap-8 lg:grid-cols-[1fr_340px]">
         <div className="surface-card space-y-5 p-6">
           <div className="space-y-2">
-            <Label htmlFor="address">{t("checkout.address")}</Label>
-            <Input
-              id="address"
-              required
-              value={address}
-              onChange={(e) => setAddress(e.target.value)}
-              placeholder={t("checkout.addressPh")}
-            />
+            <Label htmlFor="address">{t("checkout.area")}</Label>
+            <select id="address" value={address} onChange={e => setAddress(e.target.value)} className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm" required disabled={placing || isBusy}>
+              <option value="Ruyenzi">Ruyenzi</option>
+            </select>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="landmark">{t("checkout.landmark")}</Label>
+            <Input id="landmark" required minLength={2} maxLength={300} value={landmark} onChange={e => setLandmark(e.target.value)} placeholder={t("checkout.landmarkPh")} disabled={placing} />
           </div>
           <div className="space-y-2">
             <Label htmlFor="phone">{t("common.phone")}</Label>
@@ -184,13 +166,16 @@ function CheckoutPage() {
           <div className="space-y-3">
             <Label>{t("checkout.payment")}</Label>
             <RadioGroup value={payment} onValueChange={setPayment} className="gap-3">
-              <label className="flex items-center gap-3 rounded-xl border border-border p-4 text-sm">
-                <RadioGroupItem value="mobile_money" /> {t("checkout.momo")}
-              </label>
-              <label className="flex items-center gap-3 rounded-xl border border-border p-4 text-sm">
-                <RadioGroupItem value="cash_on_delivery" /> {t("checkout.cod")}
-              </label>
+              <label className="flex items-center gap-3 rounded-md border border-border p-4 text-sm"><RadioGroupItem value="cash_on_delivery" />{t("checkout.cod")}</label>
+              {!!settings.data?.momo_merchant_code && <label className="flex items-center gap-3 rounded-md border border-border p-4 text-sm"><RadioGroupItem value="mtn_momo" />{t("checkout.mtn")}</label>}
+              {!!settings.data?.airtel_merchant_code && <label className="flex items-center gap-3 rounded-md border border-border p-4 text-sm"><RadioGroupItem value="airtel_money" />{t("checkout.airtel")}</label>}
             </RadioGroup>
+            {needsTransactionId(payment) && <div className="space-y-3 border-l-2 border-primary pl-4">
+              <p className="text-sm">{t("checkout.merchant")}: <strong className="text-lg text-primary">{merchantCode}</strong></p>
+              <Label htmlFor="transaction-id">{t("checkout.txid")}</Label>
+              <Input id="transaction-id" required minLength={3} maxLength={64} value={reference} onChange={e => setReference(e.target.value)} placeholder={t("checkout.txidPh")} disabled={placing} />
+              <p className="text-xs text-muted-foreground">{t("checkout.txidNote")}</p>
+            </div>}
             <p className="text-xs text-muted-foreground">
               {t("checkout.paymentNote")}
             </p>
@@ -209,12 +194,14 @@ function CheckoutPage() {
               </li>
             ))}
           </ul>
-          <div className="mt-4 flex justify-between text-sm"><span className="text-muted-foreground">{t("cart.delivery")}</span><span>{t("cart.free")}</span></div>
+          <div className="mt-4 flex justify-between text-sm"><span className="text-muted-foreground">{t("checkout.subtotal")}</span><span>{formatRWF(subtotal)}</span></div>
+          <p className="mt-3 text-xs text-muted-foreground">{t("checkout.perShop")}</p>
+          <div className="mt-3 flex justify-between gap-3 text-sm"><span className="text-muted-foreground">{t("checkout.deliveryFee")}{shopCount > 1 ? ` × ${shopCount}` : ""}</span><span className="shrink-0">{formatRWF(deliveryFee)}</span></div>
           <div className="mt-4 flex justify-between border-t border-border pt-4 font-semibold">
             <span>{t("common.total")}</span>
-            <span className="text-primary">{formatRWF(subtotal)}</span>
+            <span className="text-primary">{formatRWF(orderTotal)}</span>
           </div>
-          <Button type="submit" size="lg" className="mt-6 w-full" disabled={placing}>
+          <Button type="submit" size="lg" className="mt-6 w-full" disabled={placing || isBusy}>
             {placing ? t("checkout.placing") : t("checkout.place")}
           </Button>
         </aside>

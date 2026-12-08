@@ -8,18 +8,17 @@ export type OrderStatus =
   | "rejected";
 
 export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
-  placed: "Order placed",
-  accepted: "Seller accepted",
+  placed: "Received",
+  accepted: "Preparing",
   preparing: "Preparing",
-  ready: "Ready for pickup",
-  out_for_delivery: "Out for delivery",
+  ready: "Preparing",
+  out_for_delivery: "On the way",
   delivered: "Delivered",
   rejected: "Rejected",
 };
 
 export const TRACKING_STEPS: OrderStatus[] = [
   "placed",
-  "accepted",
   "preparing",
   "out_for_delivery",
   "delivered",
@@ -61,7 +60,7 @@ export interface Product {
   sku?: string | null;
   is_active: boolean;
   is_featured: boolean;
-  sellers?: Pick<Seller, "business_name" | "slug" | "status" | "location"> | null;
+  sellers?: Pick<Seller, "business_name" | "slug" | "status" | "location"> & { phone?: string } | null;
   categories?: Pick<Category, "name" | "slug"> | null;
 }
 
@@ -85,6 +84,11 @@ export interface Order {
   payment_method: string;
   status: OrderStatus;
   total: number;
+  area?: string | null;
+  landmark?: string | null;
+  delivery_fee?: number;
+  payment_reference?: string | null;
+  payment_status?: string;
   created_at: string;
   sellers?: Pick<Seller, "business_name" | "slug"> | null;
   order_items?: OrderItem[];

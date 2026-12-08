@@ -757,6 +757,17 @@ export type Database = {
         Returns: boolean
       }
       owns_seller: { Args: { _seller_id: string }; Returns: boolean }
+      place_marketplace_order: {
+        Args: {
+          _area: string
+          _landmark: string
+          _notes?: string
+          _payment_method: string
+          _payment_reference: string
+          _phone: string
+        }
+        Returns: string[]
+      }
     }
     Enums: {
       app_role: "customer" | "seller" | "admin"

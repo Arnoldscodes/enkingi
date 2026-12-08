@@ -349,6 +349,12 @@ const en = {
   "returns.contact": "To start a return, contact us on WhatsApp or by phone with your order number.",
   "footer.returns": "Return policy",
   "contact.whatsapp": "Chat on WhatsApp",
+  "seller.verifyPayment": "Confirm payment",
+  "seller.rejectPayment": "Payment not found",
+  "seller.newOrder": "New order received",
+  "seller.registerFirst": "Register your business first",
+  "common.saved": "Saved",
+  "checkout.perShop": "Delivery: RWF 1,000 per shop order. Ruyenzi only.",
 };
 
 export type TranslationKey = keyof typeof en;
@@ -678,6 +684,12 @@ const rw: Record<TranslationKey, string> = {
   "returns.contact": "Kugira ngo usubize igicuruzwa, twandikire kuri WhatsApp cyangwa uduhamagare ufite nimero y'ibyo watumije.",
   "footer.returns": "Gusubiza ibicuruzwa",
   "contact.whatsapp": "Twandikire kuri WhatsApp",
+  "seller.verifyPayment": "Emeza ubwishyu",
+  "seller.rejectPayment": "Ubwishyu ntibwabonetse",
+  "seller.newOrder": "Hari ibyo batumije bishya",
+  "seller.registerFirst": "Banza wandikishe iduka ryawe",
+  "common.saved": "Byabitswe",
+  "checkout.perShop": "Kukugezaho: RWF 1,000 kuri buri duka. Ruyenzi gusa.",
 };
 
 const DICTIONARIES: Record<Language, Record<TranslationKey, string>> = { en, rw };
