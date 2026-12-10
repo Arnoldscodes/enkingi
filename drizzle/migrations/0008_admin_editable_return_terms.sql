@@ -1,0 +1,3 @@
+ALTER TABLE public.platform_settings ADD COLUMN return_terms_en text NOT NULL DEFAULT '', ADD COLUMN return_terms_rw text NOT NULL DEFAULT '';
+COMMENT ON COLUMN public.platform_settings.return_terms_en IS 'Return policy written by the admin, English version; empty until supplied.';
+COMMENT ON COLUMN public.platform_settings.return_terms_rw IS 'Return policy written by the admin, Kinyarwanda version; empty until supplied.';

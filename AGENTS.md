@@ -23,3 +23,5 @@
 - Reviews require a delivered order item and remain unique per buyer/product; UI eligibility is backed by database policies.
 - Customer tracking maps legacy order statuses onto four display steps; stored historical statuses remain unchanged.
 - Household and personal-care browse filters include legacy home and beauty categories; Other includes non-main categories without moving existing products.
+
+- Return terms are bilingual columns on platform_settings, editable in Admin and rendered as plain text on the public policy page; this keeps the same admin access rules and avoids unsafe HTML.

@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { MessageCircle, Phone } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/lib/i18n";
 export const Route = createFileRoute("/return-policy")({
@@ -13,12 +15,20 @@ export const Route = createFileRoute("/return-policy")({
   component: ReturnPolicy,
 });
 function ReturnPolicy() {
-  const { t } = useT();
+  const { t, lang } = useT();
+  const settings = useQuery({queryKey: ["return-terms"], queryFn: async () => {
+    const { data, error } = await supabase.from("platform_settings").select("return_terms_en,return_terms_rw").eq("id", 1).single();
+    if (error) throw error;
+    return data;
+  }});
+  const terms = lang === "rw" ? settings.data?.return_terms_rw : settings.data?.return_terms_en;
   return <div className="container-page max-w-3xl py-10">
     <h1 className="text-2xl font-bold">{t("returns.title")}</h1>
     <p className="mt-4 text-muted-foreground">{t("returns.intro")}</p>
     <div className="mt-8 space-y-6 text-sm leading-relaxed">
-      <p>{t("returns.p1")}</p><p>{t("returns.p2")}</p><p>{t("returns.p3")}</p><p>{t("returns.contact")}</p>
+      {!!terms && <p className="whitespace-pre-wrap break-words">{terms}</p>}
+      <p>{t("returns.contact")}</p>
+      {settings.isError && <Button variant="outline" onClick={() => void settings.refetch()}>{t("error.retry")}</Button>}
     </div>
     <div className="mt-8 flex flex-wrap gap-3"><Button asChild><a href="https://wa.me/250791861439" target="_blank" rel="noopener noreferrer"><MessageCircle />{t("contact.whatsapp")}</a></Button><Button asChild variant="outline"><a href="tel:+250791861439"><Phone />+250 791 861 439</a></Button></div>
     <Link to="/contact" className="mt-6 block text-sm text-primary">{t("nav.contact")}</Link>

@@ -33,3 +33,7 @@ export function whatsappNumber(phone: string): string {
 export function whatsappLink(phone: string, message: string): string {
   return `https://wa.me/${whatsappNumber(phone)}?text=${encodeURIComponent(message)}`;
 }
+
+export function canReviewOrder(status: string, customerId: string, userId: string | undefined): boolean {
+  return status === "delivered" && !!userId && customerId === userId;
+}

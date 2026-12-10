@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { HomepageManager } from "@/components/admin/HomepageManager";
+import { ReturnTermsManager } from "@/components/admin/ReturnTermsManager";
 import { PaymentSettings } from "@/components/admin/PaymentSettings";
 import { AnalyticsPanel } from "@/components/admin/AnalyticsPanel";
 import { useAuth } from "@/hooks/useAuth";
@@ -209,9 +210,12 @@ function AdminPage() {
           <TabsTrigger value="orders">Orders</TabsTrigger>
           <TabsTrigger value="jobs">Jobs</TabsTrigger>
           <TabsTrigger value="homepage">Homepage</TabsTrigger>
+          <TabsTrigger value="returns">Return terms</TabsTrigger>
           <TabsTrigger value="payments">Payments</TabsTrigger>
           <TabsTrigger value="analytics">Analytics</TabsTrigger>
         </TabsList>
+
+        <TabsContent value="returns" className="mt-6"><ReturnTermsManager /></TabsContent>
 
         <TabsContent value="payments" className="mt-6"><PaymentSettings /></TabsContent>
 

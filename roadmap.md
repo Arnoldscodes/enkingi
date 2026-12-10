@@ -6,4 +6,4 @@
 - [ ] Marketplace upgrade: home shops/categories, WhatsApp order, checkout fee + MoMo (code 2321130) / Airtel, simple order steps, reviews, return policy, contact WhatsApp
 - [x] Airtel Money merchant code supplied: 2321130
 
-- [ ] Confirm proposed return limits and refund terms (waiting on owner)
+- [ ] Add admin-editable English/Kinyarwanda return terms; leave empty until owner writes them

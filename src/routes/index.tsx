@@ -141,6 +141,7 @@ function Home() {
         .from("sellers")
         .select("*")
         .eq("status", "approved")
+        .ilike("location", "%Ruyenzi%")
         .limit(6);
       if (error) throw error;
       return (data ?? []) as unknown as Seller[];
@@ -214,6 +215,7 @@ function Home() {
       </section>
 
 
+      {(categories.data ?? []).some(category => MAIN_CATEGORIES.includes(category.slug)) && (
       <section className="container-page py-8 md:py-14">
         <h2 className="text-xl font-semibold">{t("home.categories")}</h2>
         <div className="mt-5 grid grid-cols-3 gap-3 sm:grid-cols-6">
@@ -235,6 +237,7 @@ function Home() {
           })}
         </div>
       </section>
+      )}
 
       {(featured.isLoading || (featured.data ?? []).length > 0) && (
       <section className="container-page pb-14">

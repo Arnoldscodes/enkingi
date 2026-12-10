@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DELIVERY_FEE, displayStepIndex, initialPaymentStatus, whatsappNumber } from "./marketplace";
+import { canReviewOrder, DELIVERY_FEE, displayStepIndex, initialPaymentStatus, whatsappNumber } from "./marketplace";
 import { formatRWF } from "./format";
 
 test("delivery fee defaults to RWF 1,000", () => assert.equal(DELIVERY_FEE, 1000));
@@ -16,3 +16,10 @@ test("accepted and ready show as Preparing", () => {
   assert.equal(displayStepIndex("out_for_delivery"), 2);
 });
 test("local phone becomes WhatsApp number", () => assert.equal(whatsappNumber("0791 861 439"), "250791861439"));
+
+test("only the buyer can review after delivery", () => {
+  assert.equal(canReviewOrder("preparing", "buyer", "buyer"), false);
+  assert.equal(canReviewOrder("delivered", "buyer", "buyer"), true);
+  assert.equal(canReviewOrder("delivered", "buyer", "another-buyer"), false);
+  assert.equal(canReviewOrder("delivered", "buyer", undefined), false);
+});

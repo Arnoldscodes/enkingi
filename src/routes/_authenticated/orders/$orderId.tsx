@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDate, formatRWF } from "@/lib/format";
 import { ORDER_STATUS_LABEL, TRACKING_STEPS, type Order } from "@/lib/types";
-import { DISPLAY_STEPS, displayStepIndex } from "@/lib/marketplace";
+import { canReviewOrder, DISPLAY_STEPS, displayStepIndex } from "@/lib/marketplace";
 import { DeliveredReviews } from "@/components/site/DeliveredReviews";
 import { useAuth } from "@/hooks/useAuth";
 import { useT, categoryName } from "@/lib/i18n";
@@ -142,7 +142,7 @@ function OrderDetail() {
               </li>
             ))}
           </ul>
-          {data.status === "delivered" && data.customer_id === user?.id && <DeliveredReviews items={data.order_items ?? []} />}
+          {canReviewOrder(data.status, data.customer_id, user?.id) && <DeliveredReviews items={data.order_items ?? []} />}
         </div>
 
         <aside className="surface-card h-fit p-6 text-sm">

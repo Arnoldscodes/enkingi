@@ -8,6 +8,7 @@ export const LANGUAGES: { value: Language; label: string; short: string }[] = [
 const STORAGE_KEY = "enkingi-lang";
 
 const en = {
+  "common.save": "Save",
   "mobile.navigation": "Shopping navigation",
   "mobile.home": "Home",
   "mobile.categories": "Categories",
@@ -343,9 +344,6 @@ const en = {
   "review.done": "Reviewed",
   "returns.title": "Return policy",
   "returns.intro": "We want you to be happy with every order from a Ruyenzi shop.",
-  "returns.p1": "Check your items when they arrive. If something is damaged, wrong or missing, tell the delivery person or contact us within 24 hours.",
-  "returns.p2": "Unopened, unused items can be returned within 3 days. Fresh food, drinks and personal care items cannot be returned once opened.",
-  "returns.p3": "Approved refunds are paid back by the same method (cash, MTN MoMo or Airtel Money) within 3 working days.",
   "returns.contact": "To start a return, contact us on WhatsApp or by phone with your order number.",
   "footer.returns": "Return policy",
   "contact.whatsapp": "Chat on WhatsApp",
@@ -360,6 +358,7 @@ const en = {
 export type TranslationKey = keyof typeof en;
 
 const rw: Record<TranslationKey, string> = {
+  "common.save": "Bika",
   "mobile.navigation": "Aho wahitamo guhaha",
   "mobile.home": "Ahabanza",
   "mobile.categories": "Ibyiciro",
@@ -678,9 +677,6 @@ const rw: Record<TranslationKey, string> = {
   "review.done": "Byatanzweho igitekerezo",
   "returns.title": "Amabwiriza yo gusubiza ibicuruzwa",
   "returns.intro": "Turifuza ko wishimira buri kintu utumije ku iduka ryo ku Ruyenzi.",
-  "returns.p1": "Suzuma ibicuruzwa bikikugeraho. Niba hari icyangiritse, kitari cyo cyangwa kibura, bibwire ubikuzaniye cyangwa utwandikire mu masaha 24.",
-  "returns.p2": "Ibicuruzwa bitafunguwe kandi bitakoreshejwe bishobora gusubizwa mu minsi 3. Ibiribwa bishya, ibinyobwa n'ibikoresho by'isuku ntibisubizwa iyo byafunguwe.",
-  "returns.p3": "Amafaranga yemejwe gusubizwa yishyurwa mu buryo bumwe wishyuyemo (mu ntoki, MTN MoMo cyangwa Airtel Money) mu minsi 3 y'akazi.",
   "returns.contact": "Kugira ngo usubize igicuruzwa, twandikire kuri WhatsApp cyangwa uduhamagare ufite nimero y'ibyo watumije.",
   "footer.returns": "Gusubiza ibicuruzwa",
   "contact.whatsapp": "Twandikire kuri WhatsApp",

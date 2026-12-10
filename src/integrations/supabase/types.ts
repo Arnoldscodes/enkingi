@@ -500,6 +500,8 @@ export type Database = {
           airtel_merchant_code: string
           id: number
           momo_merchant_code: string
+          return_terms_en: string
+          return_terms_rw: string
           updated_at: string
         }
         ComputedFields: never
@@ -507,12 +509,16 @@ export type Database = {
           airtel_merchant_code?: string
           id?: number
           momo_merchant_code?: string
+          return_terms_en?: string
+          return_terms_rw?: string
           updated_at?: string
         }
         Update: {
           airtel_merchant_code?: string
           id?: number
           momo_merchant_code?: string
+          return_terms_en?: string
+          return_terms_rw?: string
           updated_at?: string
         }
         Relationships: []
