@@ -13,7 +13,14 @@ import { formatDate, formatRWF } from "@/lib/format";
 import { whatsappNumber } from "@/lib/sellerTools";
 
 export const Route = createFileRoute("/_authenticated/seller/ideni")({
-  head: () => ({ meta: [{ title: "Ideni book | eNkingi seller" }] }),
+  head: () => ({ meta: [
+    { title: "Ideni book | eNkingi seller" },
+    { name: "description", content: "Manage customer credit and repayments for your eNkingi shop." },
+    { property: "og:title", content: "Ideni book | eNkingi seller" },
+    { property: "og:description", content: "Manage customer credit and repayments for your eNkingi shop." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: () => <ProGate title="The ideni book">{(id) => <IdeniBook sellerId={id} />}</ProGate>,
 });
 

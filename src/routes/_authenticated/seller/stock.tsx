@@ -11,7 +11,14 @@ import { useMySeller } from "@/hooks/useMySeller";
 import { formatRWF } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/seller/stock")({
-  head: () => ({ meta: [{ title: "Stock book | eNkingi seller" }] }),
+  head: () => ({ meta: [
+    { title: "Stock book | eNkingi seller" },
+    { name: "description", content: "Track product stock and low-stock alerts for your eNkingi shop." },
+    { property: "og:title", content: "Stock book | eNkingi seller" },
+    { property: "og:description", content: "Track product stock and low-stock alerts for your eNkingi shop." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: StockBook,
 });
 

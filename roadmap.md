@@ -17,3 +17,8 @@
 - [x] eNkingi Pro: 30-day trial, MoMo/Airtel payment with admin confirmation
 - [ ] Kinyarwanda translations for the new seller screens
 - [ ] Featured placement for Pro shops
+
+# Migration 0010 verification
+- [x] Inspect migration history and confirm the seller tools schema was missing.
+- [x] Apply the pending schema with atomic trial and pending-payment safeguards; refresh generated database types to repair preview errors.
+- [ ] Verify seller tools access restrictions and the refreshed preview.

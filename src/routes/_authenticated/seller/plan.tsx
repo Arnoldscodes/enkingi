@@ -13,7 +13,14 @@ import { formatDate, formatRWF } from "@/lib/format";
 import { useShopPlan } from "@/lib/sellerTools";
 
 export const Route = createFileRoute("/_authenticated/seller/plan")({
-  head: () => ({ meta: [{ title: "eNkingi Pro | eNkingi seller" }] }),
+  head: () => ({ meta: [
+    { title: "eNkingi Pro | eNkingi seller" },
+    { name: "description", content: "Manage your shop's eNkingi Pro trial, plan and payment verification." },
+    { property: "og:title", content: "eNkingi Pro | eNkingi seller" },
+    { property: "og:description", content: "Manage your shop's eNkingi Pro trial, plan and payment verification." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: PlanPage,
 });
 

@@ -12,7 +12,14 @@ import { formatDate, formatRWF } from "@/lib/format";
 import { SHOP_PAYMENT_LABEL } from "@/lib/sellerTools";
 
 export const Route = createFileRoute("/_authenticated/seller/sale")({
-  head: () => ({ meta: [{ title: "New sale | eNkingi seller" }] }),
+  head: () => ({ meta: [
+    { title: "New sale | eNkingi seller" },
+    { name: "description", content: "Record an in-shop sale and update your eNkingi inventory." },
+    { property: "og:title", content: "New sale | eNkingi seller" },
+    { property: "og:description", content: "Record an in-shop sale and update your eNkingi inventory." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: () => (
     <ProGate title="Recording shop sales">{(id) => <NewSale sellerId={id} />}</ProGate>
   ),

@@ -8,7 +8,14 @@ import { formatRWF } from "@/lib/format";
 import { daysAgo, startOfDay } from "@/lib/sellerTools";
 
 export const Route = createFileRoute("/_authenticated/seller/reports")({
-  head: () => ({ meta: [{ title: "Sales reports | eNkingi seller" }] }),
+  head: () => ({ meta: [
+    { title: "Sales reports | eNkingi seller" },
+    { name: "description", content: "Review sales, top products and credit repayments for your eNkingi shop." },
+    { property: "og:title", content: "Sales reports | eNkingi seller" },
+    { property: "og:description", content: "Review sales, top products and credit repayments for your eNkingi shop." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: () => <ProGate title="Sales reports">{(id) => <Reports sellerId={id} />}</ProGate>,
 });
 

@@ -31,4 +31,5 @@
 - Ideni book: credit_customers + credit_entries (credit/repayment); balance = credits − repayments; reminders are pre-filled wa.me links in Kinyarwanda.
 - eNkingi Pro lives in shop_plans (not sellers, because owners can update their sellers row). Writes to sales/ideni require seller_has_pro; reads stay open to owner/admin so records survive expiry. One 30-day trial via start_pro_trial.
 - Pro payments: shops call submit_plan_payment (amount comes from platform_settings.pro_monthly_price; 0 = not on sale); admins confirm with review_plan_payment, which extends pro_until by 30 days per month.
+- Enforce the one-time trial through a conditional upsert and one pending Pro payment through a partial unique index; database-level atomicity prevents concurrent requests bypassing those limits.
 - Admin "Shop health" scores approved shops 0–6 (active days, weekly trend, repeat buyers, ideni repayment) → green/yellow/red, red first.

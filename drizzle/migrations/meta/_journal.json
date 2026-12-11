@@ -78,6 +78,13 @@
       "when": 1796975882019,
       "tag": "0010_seller_tools_and_pro_plan",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796976556134,
+      "tag": "0011_protect_pro_trial_and_pending_payments",
+      "breakpoints": true
     }
   ]
 }
