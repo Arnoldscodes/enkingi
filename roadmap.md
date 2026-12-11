@@ -7,3 +7,13 @@
 - [x] Airtel Money merchant code supplied: 2321130
 
 - [x] Add admin-editable English/Kinyarwanda return terms; leave empty until owner writes them
+
+# Seller tools, admin health and Pro plan
+- [x] Stock book with +/− and low-stock alerts
+- [x] In-shop sales (cash, MoMo, Airtel, ideni) that reduce stock
+- [x] Ideni book with balances and WhatsApp reminders
+- [x] Seller reports (today / 7 / 30 days, top products, ideni outstanding and repayment rate)
+- [x] Admin overview + shop health score
+- [x] eNkingi Pro: 30-day trial, MoMo/Airtel payment with admin confirmation
+- [ ] Kinyarwanda translations for the new seller screens
+- [ ] Featured placement for Pro shops

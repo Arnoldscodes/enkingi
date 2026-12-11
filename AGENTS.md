@@ -26,3 +26,9 @@
 
 - Return terms are bilingual columns on platform_settings, editable in Admin and rendered as plain text on the public policy page; this keeps the same admin access rules and avoids unsafe HTML.
 - Public platform settings reads are scoped to the designated singleton record; edits remain admin-only so checkout and return terms stay public without blanket read policies.
+
+- Seller tools: products.low_stock_threshold drives low-stock alerts; in-shop sales go through record_shop_sale (atomic sale + items + stock decrement + ideni entry for credit sales).
+- Ideni book: credit_customers + credit_entries (credit/repayment); balance = credits − repayments; reminders are pre-filled wa.me links in Kinyarwanda.
+- eNkingi Pro lives in shop_plans (not sellers, because owners can update their sellers row). Writes to sales/ideni require seller_has_pro; reads stay open to owner/admin so records survive expiry. One 30-day trial via start_pro_trial.
+- Pro payments: shops call submit_plan_payment (amount comes from platform_settings.pro_monthly_price; 0 = not on sale); admins confirm with review_plan_payment, which extends pro_until by 30 days per month.
+- Admin "Shop health" scores approved shops 0–6 (active days, weekly trend, repeat buyers, ideni repayment) → green/yellow/red, red first.

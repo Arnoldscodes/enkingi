@@ -9,6 +9,8 @@ import { HomepageManager } from "@/components/admin/HomepageManager";
 import { ReturnTermsManager } from "@/components/admin/ReturnTermsManager";
 import { PaymentSettings } from "@/components/admin/PaymentSettings";
 import { AnalyticsPanel } from "@/components/admin/AnalyticsPanel";
+import { ShopHealth } from "@/components/admin/ShopHealth";
+import { PlanPayments } from "@/components/admin/PlanPayments";
 import { useAuth } from "@/hooks/useAuth";
 import { formatDate, formatRWF } from "@/lib/format";
 import { ORDER_STATUS_LABEL, type Order, type Product, type Seller } from "@/lib/types";
@@ -203,8 +205,9 @@ function AdminPage() {
         ))}
       </div>
 
-      <Tabs defaultValue="sellers" className="mt-8">
+      <Tabs defaultValue="health" className="mt-8">
         <TabsList className="h-auto max-w-full flex-wrap">
+          <TabsTrigger value="health">Shop health</TabsTrigger>
           <TabsTrigger value="sellers">Sellers</TabsTrigger>
           <TabsTrigger value="products">Products</TabsTrigger>
           <TabsTrigger value="orders">Orders</TabsTrigger>
@@ -212,12 +215,17 @@ function AdminPage() {
           <TabsTrigger value="homepage">Homepage</TabsTrigger>
           <TabsTrigger value="returns">Return terms</TabsTrigger>
           <TabsTrigger value="payments">Payments</TabsTrigger>
+          <TabsTrigger value="pro">Pro plans</TabsTrigger>
           <TabsTrigger value="analytics">Analytics</TabsTrigger>
         </TabsList>
 
         <TabsContent value="returns" className="mt-6"><ReturnTermsManager /></TabsContent>
 
         <TabsContent value="payments" className="mt-6"><PaymentSettings /></TabsContent>
+
+        <TabsContent value="health" className="mt-6">{isAdmin && <ShopHealth />}</TabsContent>
+
+        <TabsContent value="pro" className="mt-6">{isAdmin && <PlanPayments />}</TabsContent>
 
         <TabsContent value="analytics" className="mt-6">
           <AnalyticsPanel />
