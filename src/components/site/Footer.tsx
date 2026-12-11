@@ -80,6 +80,8 @@ export function Footer() {
               </a>
             </li>
             <li><Link to="/return-policy" className="hover:text-foreground">{t("footer.returns")}</Link></li>
+            <li><Link to="/privacy" className="hover:text-foreground">{t("footer.privacy")}</Link></li>
+            <li><Link to="/terms" className="hover:text-foreground">{t("footer.terms")}</Link></li>
             <li>{t("footer.delivery")}</li>
           </ul>
         </div>
