@@ -71,6 +71,13 @@
       "when": 1796973812200,
       "tag": "0009_scope_public_platform_settings_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796975882019,
+      "tag": "0010_seller_tools_and_pro_plan",
+      "breakpoints": true
     }
   ]
 }

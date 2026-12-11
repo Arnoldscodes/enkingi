@@ -1,12 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Package, ShoppingBag, Wallet, Clock } from "lucide-react";
+import { Package, ShoppingBag, Wallet, Clock, Boxes, ReceiptText, NotebookPen, BarChart3, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useMySeller } from "@/hooks/useMySeller";
 import { formatRWF } from "@/lib/format";
 import type { Order } from "@/lib/types";
+import { useShopPlan } from "@/lib/sellerTools";
 
 export const Route = createFileRoute("/_authenticated/seller/")({
   head: () => ({
@@ -52,6 +53,22 @@ function SellerDashboard() {
       return count ?? 0;
     },
   });
+
+  const plan = useShopPlan(seller.data?.id);
+  const lowStock = useQuery({
+    queryKey: ["seller-stock", seller.data?.id],
+    enabled: !!seller.data?.id,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("products")
+        .select("id, title, price, stock, low_stock_threshold, is_active")
+        .eq("seller_id", seller.data!.id)
+        .order("title");
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+  const low = (lowStock.data ?? []).filter((p) => p.stock <= p.low_stock_threshold);
 
   if (!seller.isLoading && !seller.data) {
     return (
@@ -101,6 +118,28 @@ function SellerDashboard() {
           </Button>
         </div>
       </div>
+
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-5">
+        {[
+          { to: "/seller/stock", label: "Stock book", icon: Boxes },
+          { to: "/seller/sale", label: "New sale", icon: ReceiptText },
+          { to: "/seller/ideni", label: "Ideni book", icon: NotebookPen },
+          { to: "/seller/reports", label: "Reports", icon: BarChart3 },
+          { to: "/seller/plan", label: plan.data?.isPro ? `Pro · ${plan.data.daysLeft} days` : "Get Pro", icon: Sparkles },
+        ].map((tool) => (
+          <Link key={tool.to} to={tool.to} className="surface-card flex flex-col items-center gap-2 p-4 text-center text-sm font-medium hover:border-primary">
+            <tool.icon className="h-5 w-5 text-primary" />
+            {tool.label}
+          </Link>
+        ))}
+      </div>
+
+      {low.length > 0 && (
+        <Link to="/seller/stock" className="surface-card mt-4 block border-warning/40 bg-warning/10 p-4 text-sm">
+          <strong>Low stock:</strong> {low.slice(0, 4).map((p) => `${p.title} (${p.stock})`).join(", ")}
+          {low.length > 4 ? ` and ${low.length - 4} more` : ""}
+        </Link>
+      )}
 
       {seller.data?.status !== "approved" && (
         <div className="surface-card mt-6 border-warning/40 bg-warning/10 p-4 text-sm">

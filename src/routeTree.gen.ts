@@ -32,8 +32,13 @@ import { Route as AuthenticatedOrdersIndexRouteImport } from './routes/_authenti
 import { Route as AuthenticatedOrdersOrderIdRouteImport } from './routes/_authenticated/orders/$orderId'
 import { Route as AuthenticatedSellerIndexRouteImport } from './routes/_authenticated/seller/index'
 import { Route as AuthenticatedSellerCareersRouteImport } from './routes/_authenticated/seller/careers'
+import { Route as AuthenticatedSellerIdeniRouteImport } from './routes/_authenticated/seller/ideni'
 import { Route as AuthenticatedSellerOrdersRouteImport } from './routes/_authenticated/seller/orders'
+import { Route as AuthenticatedSellerPlanRouteImport } from './routes/_authenticated/seller/plan'
 import { Route as AuthenticatedSellerProductsRouteImport } from './routes/_authenticated/seller/products'
+import { Route as AuthenticatedSellerReportsRouteImport } from './routes/_authenticated/seller/reports'
+import { Route as AuthenticatedSellerSaleRouteImport } from './routes/_authenticated/seller/sale'
+import { Route as AuthenticatedSellerStockRouteImport } from './routes/_authenticated/seller/stock'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -155,16 +160,44 @@ const AuthenticatedSellerCareersRoute =
     path: '/seller/careers',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedSellerIdeniRoute =
+  AuthenticatedSellerIdeniRouteImport.update({
+    id: '/seller/ideni',
+    path: '/seller/ideni',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedSellerOrdersRoute =
   AuthenticatedSellerOrdersRouteImport.update({
     id: '/seller/orders',
     path: '/seller/orders',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedSellerPlanRoute = AuthenticatedSellerPlanRouteImport.update({
+  id: '/seller/plan',
+  path: '/seller/plan',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedSellerProductsRoute =
   AuthenticatedSellerProductsRouteImport.update({
     id: '/seller/products',
     path: '/seller/products',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedSellerReportsRoute =
+  AuthenticatedSellerReportsRouteImport.update({
+    id: '/seller/reports',
+    path: '/seller/reports',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedSellerSaleRoute = AuthenticatedSellerSaleRouteImport.update({
+  id: '/seller/sale',
+  path: '/seller/sale',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedSellerStockRoute =
+  AuthenticatedSellerStockRouteImport.update({
+    id: '/seller/stock',
+    path: '/seller/stock',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 
@@ -189,8 +222,13 @@ export interface FileRoutesByFullPath {
   '/stores/': typeof StoresIndexRoute
   '/orders/$orderId': typeof AuthenticatedOrdersOrderIdRoute
   '/seller/careers': typeof AuthenticatedSellerCareersRoute
+  '/seller/ideni': typeof AuthenticatedSellerIdeniRoute
   '/seller/orders': typeof AuthenticatedSellerOrdersRoute
+  '/seller/plan': typeof AuthenticatedSellerPlanRoute
   '/seller/products': typeof AuthenticatedSellerProductsRoute
+  '/seller/reports': typeof AuthenticatedSellerReportsRoute
+  '/seller/sale': typeof AuthenticatedSellerSaleRoute
+  '/seller/stock': typeof AuthenticatedSellerStockRoute
   '/orders/': typeof AuthenticatedOrdersIndexRoute
   '/seller/': typeof AuthenticatedSellerIndexRoute
 }
@@ -215,8 +253,13 @@ export interface FileRoutesByTo {
   '/stores': typeof StoresIndexRoute
   '/orders/$orderId': typeof AuthenticatedOrdersOrderIdRoute
   '/seller/careers': typeof AuthenticatedSellerCareersRoute
+  '/seller/ideni': typeof AuthenticatedSellerIdeniRoute
   '/seller/orders': typeof AuthenticatedSellerOrdersRoute
+  '/seller/plan': typeof AuthenticatedSellerPlanRoute
   '/seller/products': typeof AuthenticatedSellerProductsRoute
+  '/seller/reports': typeof AuthenticatedSellerReportsRoute
+  '/seller/sale': typeof AuthenticatedSellerSaleRoute
+  '/seller/stock': typeof AuthenticatedSellerStockRoute
   '/orders': typeof AuthenticatedOrdersIndexRoute
   '/seller': typeof AuthenticatedSellerIndexRoute
 }
@@ -243,8 +286,13 @@ export interface FileRoutesById {
   '/stores/': typeof StoresIndexRoute
   '/_authenticated/orders/$orderId': typeof AuthenticatedOrdersOrderIdRoute
   '/_authenticated/seller/careers': typeof AuthenticatedSellerCareersRoute
+  '/_authenticated/seller/ideni': typeof AuthenticatedSellerIdeniRoute
   '/_authenticated/seller/orders': typeof AuthenticatedSellerOrdersRoute
+  '/_authenticated/seller/plan': typeof AuthenticatedSellerPlanRoute
   '/_authenticated/seller/products': typeof AuthenticatedSellerProductsRoute
+  '/_authenticated/seller/reports': typeof AuthenticatedSellerReportsRoute
+  '/_authenticated/seller/sale': typeof AuthenticatedSellerSaleRoute
+  '/_authenticated/seller/stock': typeof AuthenticatedSellerStockRoute
   '/_authenticated/orders/': typeof AuthenticatedOrdersIndexRoute
   '/_authenticated/seller/': typeof AuthenticatedSellerIndexRoute
 }
@@ -271,8 +319,13 @@ export interface FileRouteTypes {
     | '/stores/'
     | '/orders/$orderId'
     | '/seller/careers'
+    | '/seller/ideni'
     | '/seller/orders'
+    | '/seller/plan'
     | '/seller/products'
+    | '/seller/reports'
+    | '/seller/sale'
+    | '/seller/stock'
     | '/orders/'
     | '/seller/'
   fileRoutesByTo: FileRoutesByTo
@@ -297,8 +350,13 @@ export interface FileRouteTypes {
     | '/stores'
     | '/orders/$orderId'
     | '/seller/careers'
+    | '/seller/ideni'
     | '/seller/orders'
+    | '/seller/plan'
     | '/seller/products'
+    | '/seller/reports'
+    | '/seller/sale'
+    | '/seller/stock'
     | '/orders'
     | '/seller'
   id:
@@ -324,8 +382,13 @@ export interface FileRouteTypes {
     | '/stores/'
     | '/_authenticated/orders/$orderId'
     | '/_authenticated/seller/careers'
+    | '/_authenticated/seller/ideni'
     | '/_authenticated/seller/orders'
+    | '/_authenticated/seller/plan'
     | '/_authenticated/seller/products'
+    | '/_authenticated/seller/reports'
+    | '/_authenticated/seller/sale'
+    | '/_authenticated/seller/stock'
     | '/_authenticated/orders/'
     | '/_authenticated/seller/'
   fileRoutesById: FileRoutesById
@@ -510,6 +573,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSellerCareersRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/seller/ideni': {
+      id: '/_authenticated/seller/ideni'
+      path: '/seller/ideni'
+      fullPath: '/seller/ideni'
+      preLoaderRoute: typeof AuthenticatedSellerIdeniRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/seller/orders': {
       id: '/_authenticated/seller/orders'
       path: '/seller/orders'
@@ -517,11 +587,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSellerOrdersRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/seller/plan': {
+      id: '/_authenticated/seller/plan'
+      path: '/seller/plan'
+      fullPath: '/seller/plan'
+      preLoaderRoute: typeof AuthenticatedSellerPlanRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/seller/products': {
       id: '/_authenticated/seller/products'
       path: '/seller/products'
       fullPath: '/seller/products'
       preLoaderRoute: typeof AuthenticatedSellerProductsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/seller/reports': {
+      id: '/_authenticated/seller/reports'
+      path: '/seller/reports'
+      fullPath: '/seller/reports'
+      preLoaderRoute: typeof AuthenticatedSellerReportsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/seller/sale': {
+      id: '/_authenticated/seller/sale'
+      path: '/seller/sale'
+      fullPath: '/seller/sale'
+      preLoaderRoute: typeof AuthenticatedSellerSaleRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/seller/stock': {
+      id: '/_authenticated/seller/stock'
+      path: '/seller/stock'
+      fullPath: '/seller/stock'
+      preLoaderRoute: typeof AuthenticatedSellerStockRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
   }
@@ -535,8 +633,13 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedOrdersOrderIdRoute: typeof AuthenticatedOrdersOrderIdRoute
   AuthenticatedSellerCareersRoute: typeof AuthenticatedSellerCareersRoute
+  AuthenticatedSellerIdeniRoute: typeof AuthenticatedSellerIdeniRoute
   AuthenticatedSellerOrdersRoute: typeof AuthenticatedSellerOrdersRoute
+  AuthenticatedSellerPlanRoute: typeof AuthenticatedSellerPlanRoute
   AuthenticatedSellerProductsRoute: typeof AuthenticatedSellerProductsRoute
+  AuthenticatedSellerReportsRoute: typeof AuthenticatedSellerReportsRoute
+  AuthenticatedSellerSaleRoute: typeof AuthenticatedSellerSaleRoute
+  AuthenticatedSellerStockRoute: typeof AuthenticatedSellerStockRoute
   AuthenticatedOrdersIndexRoute: typeof AuthenticatedOrdersIndexRoute
   AuthenticatedSellerIndexRoute: typeof AuthenticatedSellerIndexRoute
 }
@@ -549,8 +652,13 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedOrdersOrderIdRoute: AuthenticatedOrdersOrderIdRoute,
   AuthenticatedSellerCareersRoute: AuthenticatedSellerCareersRoute,
+  AuthenticatedSellerIdeniRoute: AuthenticatedSellerIdeniRoute,
   AuthenticatedSellerOrdersRoute: AuthenticatedSellerOrdersRoute,
+  AuthenticatedSellerPlanRoute: AuthenticatedSellerPlanRoute,
   AuthenticatedSellerProductsRoute: AuthenticatedSellerProductsRoute,
+  AuthenticatedSellerReportsRoute: AuthenticatedSellerReportsRoute,
+  AuthenticatedSellerSaleRoute: AuthenticatedSellerSaleRoute,
+  AuthenticatedSellerStockRoute: AuthenticatedSellerStockRoute,
   AuthenticatedOrdersIndexRoute: AuthenticatedOrdersIndexRoute,
   AuthenticatedSellerIndexRoute: AuthenticatedSellerIndexRoute,
 }
