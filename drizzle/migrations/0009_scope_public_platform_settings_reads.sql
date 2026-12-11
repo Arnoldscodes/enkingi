@@ -1,0 +1,2 @@
+ALTER POLICY platform_settings_read ON public.platform_settings TO anon, authenticated USING (id = 1);
+COMMENT ON POLICY platform_settings_read ON public.platform_settings IS 'Public customers may read only the designated marketplace settings record; administrator-only editing remains enforced separately.';

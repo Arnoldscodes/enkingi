@@ -64,6 +64,13 @@
       "when": 1796922926281,
       "tag": "0008_admin_editable_return_terms",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796973812200,
+      "tag": "0009_scope_public_platform_settings_reads",
+      "breakpoints": true
     }
   ]
 }

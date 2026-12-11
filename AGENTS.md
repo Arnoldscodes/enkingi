@@ -25,3 +25,4 @@
 - Household and personal-care browse filters include legacy home and beauty categories; Other includes non-main categories without moving existing products.
 
 - Return terms are bilingual columns on platform_settings, editable in Admin and rendered as plain text on the public policy page; this keeps the same admin access rules and avoids unsafe HTML.
+- Public platform settings reads are scoped to the designated singleton record; edits remain admin-only so checkout and return terms stay public without blanket read policies.
