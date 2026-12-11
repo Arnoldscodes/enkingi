@@ -243,95 +243,6 @@ export type Database = {
         }
         Relationships: []
       }
-      credit_customers: {
-        Row: {
-          created_at: string
-          id: string
-          name: string
-          phone: string | null
-          seller_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          id?: string
-          name: string
-          phone?: string | null
-          seller_id: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          name?: string
-          phone?: string | null
-          seller_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "credit_customers_seller_id_fkey"
-            columns: ["seller_id"]
-            isOneToOne: false
-            referencedRelation: "sellers"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      credit_entries: {
-        Row: {
-          amount: number
-          created_at: string
-          customer_id: string
-          id: string
-          kind: string
-          note: string | null
-          sale_id: string | null
-          seller_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          amount: number
-          created_at?: string
-          customer_id: string
-          id?: string
-          kind: string
-          note?: string | null
-          sale_id?: string | null
-          seller_id: string
-        }
-        Update: {
-          amount?: number
-          created_at?: string
-          customer_id?: string
-          id?: string
-          kind?: string
-          note?: string | null
-          sale_id?: string | null
-          seller_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "credit_entries_customer_id_fkey"
-            columns: ["customer_id"]
-            isOneToOne: false
-            referencedRelation: "credit_customers"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "credit_entries_sale_id_fkey"
-            columns: ["sale_id"]
-            isOneToOne: false
-            referencedRelation: "shop_sales"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "credit_entries_seller_id_fkey"
-            columns: ["seller_id"]
-            isOneToOne: false
-            referencedRelation: "sellers"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       hero_slides: {
         Row: {
           button_link: string
@@ -584,57 +495,11 @@ export type Database = {
           },
         ]
       }
-      plan_payments: {
-        Row: {
-          amount: number
-          created_at: string
-          id: string
-          months: number
-          payment_method: string
-          payment_reference: string
-          reviewed_at: string | null
-          seller_id: string
-          status: string
-        }
-        ComputedFields: never
-        Insert: {
-          amount: number
-          created_at?: string
-          id?: string
-          months: number
-          payment_method: string
-          payment_reference: string
-          reviewed_at?: string | null
-          seller_id: string
-          status?: string
-        }
-        Update: {
-          amount?: number
-          created_at?: string
-          id?: string
-          months?: number
-          payment_method?: string
-          payment_reference?: string
-          reviewed_at?: string | null
-          seller_id?: string
-          status?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "plan_payments_seller_id_fkey"
-            columns: ["seller_id"]
-            isOneToOne: false
-            referencedRelation: "sellers"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       platform_settings: {
         Row: {
           airtel_merchant_code: string
           id: number
           momo_merchant_code: string
-          pro_monthly_price: number
           return_terms_en: string
           return_terms_rw: string
           updated_at: string
@@ -644,7 +509,6 @@ export type Database = {
           airtel_merchant_code?: string
           id?: number
           momo_merchant_code?: string
-          pro_monthly_price?: number
           return_terms_en?: string
           return_terms_rw?: string
           updated_at?: string
@@ -653,7 +517,6 @@ export type Database = {
           airtel_merchant_code?: string
           id?: number
           momo_merchant_code?: string
-          pro_monthly_price?: number
           return_terms_en?: string
           return_terms_rw?: string
           updated_at?: string
@@ -670,7 +533,6 @@ export type Database = {
           images: string[]
           is_active: boolean
           is_featured: boolean
-          low_stock_threshold: number
           price: number
           seller_id: string
           sku: string | null
@@ -689,7 +551,6 @@ export type Database = {
           images?: string[]
           is_active?: boolean
           is_featured?: boolean
-          low_stock_threshold?: number
           price: number
           seller_id: string
           sku?: string | null
@@ -707,7 +568,6 @@ export type Database = {
           images?: string[]
           is_active?: boolean
           is_featured?: boolean
-          low_stock_threshold?: number
           price?: number
           seller_id?: string
           sku?: string | null
@@ -858,122 +718,6 @@ export type Database = {
         }
         Relationships: []
       }
-      shop_plans: {
-        Row: {
-          pro_until: string | null
-          seller_id: string
-          trial_used: boolean
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          pro_until?: string | null
-          seller_id: string
-          trial_used?: boolean
-          updated_at?: string
-        }
-        Update: {
-          pro_until?: string | null
-          seller_id?: string
-          trial_used?: boolean
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "shop_plans_seller_id_fkey"
-            columns: ["seller_id"]
-            isOneToOne: true
-            referencedRelation: "sellers"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      shop_sale_items: {
-        Row: {
-          id: string
-          product_id: string | null
-          quantity: number
-          sale_id: string
-          title: string
-          unit_price: number
-        }
-        ComputedFields: never
-        Insert: {
-          id?: string
-          product_id?: string | null
-          quantity: number
-          sale_id: string
-          title: string
-          unit_price: number
-        }
-        Update: {
-          id?: string
-          product_id?: string | null
-          quantity?: number
-          sale_id?: string
-          title?: string
-          unit_price?: number
-        }
-        Relationships: [
-          {
-            foreignKeyName: "shop_sale_items_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "products"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "shop_sale_items_sale_id_fkey"
-            columns: ["sale_id"]
-            isOneToOne: false
-            referencedRelation: "shop_sales"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      shop_sales: {
-        Row: {
-          created_at: string
-          credit_customer_id: string | null
-          id: string
-          payment_method: string
-          seller_id: string
-          total: number
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          credit_customer_id?: string | null
-          id?: string
-          payment_method: string
-          seller_id: string
-          total: number
-        }
-        Update: {
-          created_at?: string
-          credit_customer_id?: string | null
-          id?: string
-          payment_method?: string
-          seller_id?: string
-          total?: number
-        }
-        Relationships: [
-          {
-            foreignKeyName: "shop_sales_credit_customer_id_fkey"
-            columns: ["credit_customer_id"]
-            isOneToOne: false
-            referencedRelation: "credit_customers"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "shop_sales_seller_id_fkey"
-            columns: ["seller_id"]
-            isOneToOne: false
-            referencedRelation: "sellers"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       user_roles: {
         Row: {
           created_at: string
@@ -1029,30 +773,6 @@ export type Database = {
           _phone: string
         }
         Returns: string[]
-      }
-      record_shop_sale: {
-        Args: {
-          _credit_customer_id?: string
-          _items: Json
-          _payment_method: string
-          _seller_id: string
-        }
-        Returns: string
-      }
-      review_plan_payment: {
-        Args: { _approve: boolean; _payment_id: string }
-        Returns: undefined
-      }
-      seller_has_pro: { Args: { _seller_id: string }; Returns: boolean }
-      start_pro_trial: { Args: { _seller_id: string }; Returns: string }
-      submit_plan_payment: {
-        Args: {
-          _months: number
-          _payment_method: string
-          _payment_reference: string
-          _seller_id: string
-        }
-        Returns: string
       }
     }
     Enums: {
