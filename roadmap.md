@@ -21,4 +21,4 @@
 # Migration 0010 verification
 - [x] Inspect migration history and confirm the seller tools schema was missing.
 - [x] Apply the pending schema with atomic trial and pending-payment safeguards; refresh generated database types to repair preview errors.
-- [ ] Verify seller tools access restrictions and the refreshed preview.
+- [x] Verify seller tools access restrictions (17 tests passed), signed-in admin Pro payments/settings/shop health and seller stock; preview reports build OK with no browser runtime errors.
