@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ProGate } from "@/components/site/ProGate";
 import { formatRWF } from "@/lib/format";
 import { daysAgo, startOfDay } from "@/lib/sellerTools";
+import { useT } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/seller/reports")({
   head: () => ({ meta: [
@@ -16,13 +17,14 @@ export const Route = createFileRoute("/_authenticated/seller/reports")({
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
   ] }),
-  component: () => <ProGate title="Sales reports">{(id) => <Reports sellerId={id} />}</ProGate>,
+  component: () => <ProGate feature="reports">{(id) => <Reports sellerId={id} />}</ProGate>,
 });
 
-const PERIODS = { today: "Today", week: "Last 7 days", month: "Last 30 days" } as const;
+const PERIODS = { today: "rp.today", week: "rp.week", month: "rp.month" } as const;
 type Period = keyof typeof PERIODS;
 
 function Reports({ sellerId }: { sellerId: string }) {
+  const { t } = useT();
   const [period, setPeriod] = useState<Period>("week");
 
   const data = useQuery({
@@ -85,19 +87,19 @@ function Reports({ sellerId }: { sellerId: string }) {
   const repaymentRate = given > 0 ? Math.min(100, Math.round((repaid / given) * 100)) : null;
 
   const stats = [
-    { label: "Total sales", value: formatRWF(onlineTotal + shopTotal) },
-    { label: "Online (delivered)", value: `${formatRWF(onlineTotal)} · ${orders.length}` },
-    { label: "In the shop", value: `${formatRWF(shopTotal)} · ${sales.length}` },
-    { label: "Ideni still owed", value: formatRWF(outstanding) },
-    { label: "Ideni repaid", value: repaymentRate === null ? "—" : `${repaymentRate}%` },
+    { label: t("rp.totalSales"), value: formatRWF(onlineTotal + shopTotal) },
+    { label: t("rp.online"), value: `${formatRWF(onlineTotal)} · ${orders.length}` },
+    { label: t("rp.shop"), value: `${formatRWF(shopTotal)} · ${sales.length}` },
+    { label: t("rp.owed"), value: formatRWF(outstanding) },
+    { label: t("rp.repaid"), value: repaymentRate === null ? "—" : `${repaymentRate}%` },
   ];
 
   return (
     <div className="container-page max-w-3xl py-10">
       <Link to="/seller" className="text-sm text-primary">
-        ← Dashboard
+        {t("st.backToDashboard")}
       </Link>
-      <h1 className="mt-2 text-2xl font-bold">Sales reports</h1>
+      <h1 className="mt-2 text-2xl font-bold">{t("rp.title")}</h1>
       <div className="mt-4 flex flex-wrap gap-2">
         {(Object.keys(PERIODS) as Period[]).map((p) => (
           <Button
@@ -106,12 +108,12 @@ function Reports({ sellerId }: { sellerId: string }) {
             variant={period === p ? "default" : "outline"}
             onClick={() => setPeriod(p)}
           >
-            {PERIODS[p]}
+            {t(PERIODS[p])}
           </Button>
         ))}
       </div>
       {data.isError && (
-        <p className="mt-4 text-sm text-destructive">Could not load reports. Please refresh.</p>
+        <p className="mt-4 text-sm text-destructive">{t("rp.loadError")}</p>
       )}
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         {stats.map((s) => (
@@ -122,10 +124,10 @@ function Reports({ sellerId }: { sellerId: string }) {
         ))}
       </div>
       <p className="mt-2 text-xs text-muted-foreground">
-        Online sales count once the order is delivered, without the delivery fee.
+        {t("rp.note")}
       </p>
 
-      <h2 className="mt-8 text-lg font-semibold">Top products · {PERIODS[period]}</h2>
+      <h2 className="mt-8 text-lg font-semibold">{t("rp.top", { period: t(PERIODS[period]) })}</h2>
       <ol className="mt-3 space-y-2">
         {topList.map(([title, row], i) => (
           <li
@@ -136,13 +138,13 @@ function Reports({ sellerId }: { sellerId: string }) {
               {i + 1}. {title}
             </span>
             <span className="shrink-0 text-muted-foreground">
-              {row.qty} sold ·{" "}
+              {t("rp.sold", { n: row.qty })} ·{" "}
               <span className="font-semibold text-foreground">{formatRWF(row.value)}</span>
             </span>
           </li>
         ))}
         {!data.isLoading && topList.length === 0 && (
-          <p className="text-sm text-muted-foreground">No sales in this period yet.</p>
+          <p className="text-sm text-muted-foreground">{t("rp.empty")}</p>
         )}
       </ol>
     </div>

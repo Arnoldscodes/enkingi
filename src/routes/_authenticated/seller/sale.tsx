@@ -9,7 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ProGate } from "@/components/site/ProGate";
 import { formatDate, formatRWF } from "@/lib/format";
-import { SHOP_PAYMENT_LABEL } from "@/lib/sellerTools";
+import { SHOP_PAYMENT_METHODS } from "@/lib/sellerTools";
+import { useT } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/seller/sale")({
   head: () => ({ meta: [
@@ -21,13 +22,14 @@ export const Route = createFileRoute("/_authenticated/seller/sale")({
     { name: "twitter:card", content: "summary" },
   ] }),
   component: () => (
-    <ProGate title="Recording shop sales">{(id) => <NewSale sellerId={id} />}</ProGate>
+    <ProGate feature="sale">{(id) => <NewSale sellerId={id} />}</ProGate>
   ),
 });
 
 type Item = { id: string; title: string; price: number; stock: number };
 
 function NewSale({ sellerId }: { sellerId: string }) {
+  const { t } = useT();
   const client = useQueryClient();
   const [cart, setCart] = useState<Record<string, number>>({});
   const [search, setSearch] = useState("");
@@ -88,7 +90,7 @@ function NewSale({ sellerId }: { sellerId: string }) {
   const submit = async () => {
     if (saving || lines.length === 0) return;
     if (method === "credit" && !customerId) {
-      toast.error("Choose the customer who is taking credit");
+      toast.error(t("ss.chooseCustomerError"));
       return;
     }
     setSaving(true);
@@ -103,7 +105,7 @@ function NewSale({ sellerId }: { sellerId: string }) {
       toast.error(error.message);
       return;
     }
-    toast.success(`Sale saved: ${formatRWF(total)}`);
+    toast.success(t("ss.saved", { amount: formatRWF(total) }));
     setCart({});
     setCustomerId("");
     for (const key of ["seller-stock", "shop-sales-recent", "credit-entries", "seller-reports"])
@@ -113,18 +115,18 @@ function NewSale({ sellerId }: { sellerId: string }) {
   return (
     <div className="container-page max-w-3xl py-10">
       <Link to="/seller" className="text-sm text-primary">
-        ← Dashboard
+        {t("st.backToDashboard")}
       </Link>
-      <h1 className="mt-2 text-2xl font-bold">New shop sale</h1>
+      <h1 className="mt-2 text-2xl font-bold">{t("ss.title")}</h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        Record what you sold in the shop. Stock goes down automatically.
+        {t("ss.intro")}
       </p>
 
       <div className="relative mt-6">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           className="pl-9"
-          placeholder="Search products"
+          placeholder={t("ss.search")}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
@@ -135,14 +137,14 @@ function NewSale({ sellerId }: { sellerId: string }) {
             <div className="min-w-0">
               <p className="truncate font-medium">{p.title}</p>
               <p className="text-xs text-muted-foreground">
-                {formatRWF(Number(p.price))} · {p.stock} in stock
+                {formatRWF(Number(p.price))} · {t("ss.inStock", { n: p.stock })}
               </p>
             </div>
             <div className="flex items-center gap-2">
               <Button
                 size="icon"
                 variant="outline"
-                aria-label={`Less ${p.title}`}
+                aria-label={t("ss.less", { name: p.title })}
                 disabled={!cart[p.id]}
                 onClick={() => change(p, -1)}
               >
@@ -152,7 +154,7 @@ function NewSale({ sellerId }: { sellerId: string }) {
               <Button
                 size="icon"
                 variant="outline"
-                aria-label={`More ${p.title}`}
+                aria-label={t("ss.more", { name: p.title })}
                 disabled={(cart[p.id] ?? 0) >= p.stock}
                 onClick={() => change(p, 1)}
               >
@@ -162,21 +164,21 @@ function NewSale({ sellerId }: { sellerId: string }) {
           </div>
         ))}
         {!products.isLoading && list.length === 0 && (
-          <p className="text-sm text-muted-foreground">Add products first on the Products page.</p>
+          <p className="text-sm text-muted-foreground">{t("ss.addProductsFirst")}</p>
         )}
       </div>
 
       <div className="surface-card sticky bottom-20 mt-6 space-y-4 p-4 md:bottom-4">
         <div className="flex items-center justify-between">
           <span className="text-sm text-muted-foreground">
-            {lines.reduce((s, l) => s + l.quantity, 0)} items
+            {t("st.items", { n: lines.reduce((s, l) => s + l.quantity, 0) })}
           </span>
           <span className="text-xl font-bold text-primary">{formatRWF(total)}</span>
         </div>
         <div className="space-y-2">
-          <Label>Payment</Label>
+          <Label>{t("ss.payment")}</Label>
           <div className="flex flex-wrap gap-2">
-            {Object.entries(SHOP_PAYMENT_LABEL).map(([value, label]) => (
+            {SHOP_PAYMENT_METHODS.map((value) => (
               <Button
                 key={value}
                 type="button"
@@ -184,21 +186,21 @@ function NewSale({ sellerId }: { sellerId: string }) {
                 variant={method === value ? "default" : "outline"}
                 onClick={() => setMethod(value)}
               >
-                {label}
+                {t(`spay.${value}`)}
               </Button>
             ))}
           </div>
         </div>
         {method === "credit" && (
           <div className="space-y-2">
-            <Label htmlFor="credit-customer">Customer taking credit</Label>
+            <Label htmlFor="credit-customer">{t("ss.creditCustomer")}</Label>
             <select
               id="credit-customer"
               className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
               value={customerId}
               onChange={(e) => setCustomerId(e.target.value)}
             >
-              <option value="">Choose a customer…</option>
+              <option value="">{t("ss.chooseCustomer")}</option>
               {(customers.data ?? []).map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
@@ -207,7 +209,7 @@ function NewSale({ sellerId }: { sellerId: string }) {
               ))}
             </select>
             <Link to="/seller/ideni" className="text-xs text-primary">
-              Add a new customer in the ideni book
+              {t("ss.addCustomer")}
             </Link>
           </div>
         )}
@@ -216,11 +218,11 @@ function NewSale({ sellerId }: { sellerId: string }) {
           disabled={saving || lines.length === 0}
           onClick={() => void submit()}
         >
-          {saving ? "Saving…" : "Save sale"}
+          {saving ? t("common.saving") : t("ss.save")}
         </Button>
       </div>
 
-      <h2 className="mt-10 text-lg font-semibold">Recent shop sales</h2>
+      <h2 className="mt-10 text-lg font-semibold">{t("ss.recent")}</h2>
       <div className="mt-3 space-y-2">
         {(recent.data ?? []).map((s) => (
           <div
@@ -233,14 +235,14 @@ function NewSale({ sellerId }: { sellerId: string }) {
               </p>
               <p className="text-xs text-muted-foreground">
                 {formatDate(s.created_at)} ·{" "}
-                {SHOP_PAYMENT_LABEL[s.payment_method] ?? s.payment_method}
+                {t(`spay.${s.payment_method}`)}
               </p>
             </div>
             <span className="font-semibold">{formatRWF(Number(s.total))}</span>
           </div>
         ))}
         {!recent.isLoading && (recent.data ?? []).length === 0 && (
-          <p className="text-sm text-muted-foreground">No shop sales yet.</p>
+          <p className="text-sm text-muted-foreground">{t("ss.noSales")}</p>
         )}
       </div>
     </div>

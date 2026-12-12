@@ -11,6 +11,7 @@ import { ProGate } from "@/components/site/ProGate";
 import { useMySeller } from "@/hooks/useMySeller";
 import { formatDate, formatRWF } from "@/lib/format";
 import { whatsappNumber } from "@/lib/sellerTools";
+import { useT } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/seller/ideni")({
   head: () => ({ meta: [
@@ -21,7 +22,7 @@ export const Route = createFileRoute("/_authenticated/seller/ideni")({
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
   ] }),
-  component: () => <ProGate title="The ideni book">{(id) => <IdeniBook sellerId={id} />}</ProGate>,
+  component: () => <ProGate feature="ideni">{(id) => <IdeniBook sellerId={id} />}</ProGate>,
 });
 
 type Entry = {
@@ -34,6 +35,7 @@ type Entry = {
 };
 
 function IdeniBook({ sellerId }: { sellerId: string }) {
+  const { t } = useT();
   const client = useQueryClient();
   const shop = useMySeller();
   const [name, setName] = useState("");
@@ -107,7 +109,7 @@ function IdeniBook({ sellerId }: { sellerId: string }) {
   const addEntry = async (kind: "credit" | "repayment") => {
     const value = Math.round(Number(amount));
     if (busy || !selected || !(value > 0)) {
-      toast.error("Enter an amount");
+      toast.error(t("id.enterAmount"));
       return;
     }
     setBusy(true);
@@ -123,7 +125,7 @@ function IdeniBook({ sellerId }: { sellerId: string }) {
       toast.error(error.message);
       return;
     }
-    toast.success(kind === "credit" ? "Credit recorded" : "Repayment recorded");
+    toast.success(kind === "credit" ? t("id.creditSaved") : t("id.repaymentSaved"));
     setAmount("");
     setNote("");
     refresh();
@@ -140,11 +142,11 @@ function IdeniBook({ sellerId }: { sellerId: string }) {
   return (
     <div className="container-page max-w-3xl py-10">
       <Link to="/seller" className="text-sm text-primary">
-        ← Dashboard
+        {t("st.backToDashboard")}
       </Link>
-      <h1 className="mt-2 text-2xl font-bold">Ideni book</h1>
+      <h1 className="mt-2 text-2xl font-bold">{t("id.title")}</h1>
       <div className="surface-card mt-4 p-4">
-        <p className="text-sm text-muted-foreground">Total customers owe you</p>
+        <p className="text-sm text-muted-foreground">{t("id.totalOwed")}</p>
         <p className="text-2xl font-bold text-primary">{formatRWF(totalOwed)}</p>
       </div>
 
@@ -153,7 +155,7 @@ function IdeniBook({ sellerId }: { sellerId: string }) {
         className="surface-card mt-6 grid gap-3 p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
       >
         <div className="space-y-1">
-          <Label htmlFor="cust-name">Customer name</Label>
+          <Label htmlFor="cust-name">{t("id.customerName")}</Label>
           <Input
             id="cust-name"
             maxLength={120}
@@ -162,7 +164,7 @@ function IdeniBook({ sellerId }: { sellerId: string }) {
           />
         </div>
         <div className="space-y-1">
-          <Label htmlFor="cust-phone">Phone (for WhatsApp)</Label>
+          <Label htmlFor="cust-phone">{t("id.phone")}</Label>
           <Input
             id="cust-phone"
             inputMode="tel"
@@ -172,7 +174,7 @@ function IdeniBook({ sellerId }: { sellerId: string }) {
             onChange={(e) => setPhone(e.target.value)}
           />
         </div>
-        <Button disabled={busy || !name.trim()}>Add customer</Button>
+        <Button disabled={busy || !name.trim()}>{t("id.addCustomer")}</Button>
       </form>
 
       <div className="mt-6 space-y-2">
@@ -190,7 +192,7 @@ function IdeniBook({ sellerId }: { sellerId: string }) {
                   onClick={() => setSelected(selected === c.id ? null : c.id)}
                 >
                   <p className="font-medium">{c.name}</p>
-                  <p className="text-xs text-muted-foreground">{c.phone ?? "No phone"}</p>
+                  <p className="text-xs text-muted-foreground">{c.phone ?? t("id.noPhone")}</p>
                 </button>
                 <div className="flex items-center gap-2">
                   <span
@@ -202,7 +204,7 @@ function IdeniBook({ sellerId }: { sellerId: string }) {
                     <Button asChild size="sm" variant="outline">
                       <a href={link} target="_blank" rel="noopener noreferrer">
                         <MessageCircle />
-                        Remind
+                        {t("id.remind")}
                       </a>
                     </Button>
                   )}
@@ -212,7 +214,7 @@ function IdeniBook({ sellerId }: { sellerId: string }) {
                 <div className="mt-4 space-y-3 border-t border-border pt-4">
                   <div className="grid gap-2 sm:grid-cols-2">
                     <div className="space-y-1">
-                      <Label htmlFor="entry-amount">Amount (RWF)</Label>
+                      <Label htmlFor="entry-amount">{t("id.amount")}</Label>
                       <Input
                         id="entry-amount"
                         type="number"
@@ -223,7 +225,7 @@ function IdeniBook({ sellerId }: { sellerId: string }) {
                       />
                     </div>
                     <div className="space-y-1">
-                      <Label htmlFor="entry-note">Note (optional)</Label>
+                      <Label htmlFor="entry-note">{t("id.note")}</Label>
                       <Input
                         id="entry-note"
                         maxLength={300}
@@ -234,7 +236,7 @@ function IdeniBook({ sellerId }: { sellerId: string }) {
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <Button size="sm" disabled={busy} onClick={() => void addEntry("credit")}>
-                      Gave credit
+                      {t("id.gaveCredit")}
                     </Button>
                     <Button
                       size="sm"
@@ -242,7 +244,7 @@ function IdeniBook({ sellerId }: { sellerId: string }) {
                       disabled={busy}
                       onClick={() => void addEntry("repayment")}
                     >
-                      Got repayment
+                      {t("id.gotRepayment")}
                     </Button>
                   </div>
                   <ul className="space-y-1 text-sm">
@@ -251,7 +253,7 @@ function IdeniBook({ sellerId }: { sellerId: string }) {
                       .map((e) => (
                         <li key={e.id} className="flex justify-between gap-2">
                           <span className="text-muted-foreground">
-                            {formatDate(e.created_at)} · {e.kind === "credit" ? "Credit" : "Repaid"}
+                            {formatDate(e.created_at)} · {e.kind === "credit" ? t("id.credit") : t("id.repaid")}
                             {e.note ? ` · ${e.note}` : ""}
                           </span>
                           <span
@@ -270,11 +272,11 @@ function IdeniBook({ sellerId }: { sellerId: string }) {
         })}
         {!customers.isLoading && list.length === 0 && (
           <p className="text-sm text-muted-foreground">
-            No customers yet. Add the first one above.
+            {t("id.empty")}
           </p>
         )}
         {(customers.isError || entries.isError) && (
-          <p className="text-sm text-destructive">Could not load the ideni book. Please refresh.</p>
+          <p className="text-sm text-destructive">{t("id.loadError")}</p>
         )}
       </div>
     </div>

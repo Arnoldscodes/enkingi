@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { useMySeller } from "@/hooks/useMySeller";
 import { formatRWF } from "@/lib/format";
+import { useT } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/seller/stock")({
   head: () => ({ meta: [
@@ -32,6 +33,7 @@ type StockRow = {
 };
 
 function StockBook() {
+  const { t } = useT();
   const seller = useMySeller();
   const client = useQueryClient();
   const [busy, setBusy] = useState<string | null>(null);
@@ -74,9 +76,9 @@ function StockBook() {
   if (!seller.isLoading && !seller.data) {
     return (
       <div className="container-page py-20 text-center">
-        <h1 className="text-xl font-semibold">You don't have a storefront yet</h1>
+        <h1 className="text-xl font-semibold">{t("st.noStorefront")}</h1>
         <Button asChild className="mt-6">
-          <Link to="/become-a-seller">Register your business</Link>
+          <Link to="/become-a-seller">{t("st.registerBusiness")}</Link>
         </Button>
       </div>
     );
@@ -90,12 +92,11 @@ function StockBook() {
   return (
     <div className="container-page max-w-3xl py-10">
       <Link to="/seller" className="text-sm text-primary">
-        ← Dashboard
+        {t("st.backToDashboard")}
       </Link>
-      <h1 className="mt-2 text-2xl font-bold">Stock book</h1>
+      <h1 className="mt-2 text-2xl font-bold">{t("sd.stockBook")}</h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        Use + and − to count stock. You get a "low stock" alert when a product drops to its alert
-        level.
+        {t("sk.intro")}
       </p>
 
       <div className="mt-6 flex flex-wrap gap-2">
@@ -104,21 +105,21 @@ function StockBook() {
           variant={filter === "all" ? "default" : "outline"}
           onClick={() => setFilter("all")}
         >
-          All ({rows.length})
+          {t("sk.all", { n: rows.length })}
         </Button>
         <Button
           size="sm"
           variant={filter === "low" ? "default" : "outline"}
           onClick={() => setFilter("low")}
         >
-          Low stock ({low.length})
+          {t("sk.low", { n: low.length })}
         </Button>
         <Button
           size="sm"
           variant={filter === "out" ? "default" : "outline"}
           onClick={() => setFilter("out")}
         >
-          Out of stock ({out.length})
+          {t("sk.out", { n: out.length })}
         </Button>
       </div>
 
@@ -133,13 +134,13 @@ function StockBook() {
               <p className="text-xs text-muted-foreground">{formatRWF(Number(row.price))}</p>
               <div className="mt-1 flex flex-wrap items-center gap-2">
                 {row.stock <= 0 ? (
-                  <Badge variant="destructive">Out of stock</Badge>
+                  <Badge variant="destructive">{t("sk.badgeOut")}</Badge>
                 ) : row.stock <= row.low_stock_threshold ? (
-                  <Badge variant="secondary">Low stock</Badge>
+                  <Badge variant="secondary">{t("sk.badgeLow")}</Badge>
                 ) : null}
-                {!row.is_active && <Badge variant="outline">Hidden</Badge>}
+                {!row.is_active && <Badge variant="outline">{t("sp.hidden")}</Badge>}
                 <label className="flex items-center gap-1 text-xs text-muted-foreground">
-                  Alert at
+                  {t("sk.alertAt")}
                   <Input
                     type="number"
                     min={0}
@@ -159,7 +160,7 @@ function StockBook() {
               <Button
                 size="icon"
                 variant="outline"
-                aria-label={`Remove one ${row.title}`}
+                aria-label={t("sk.removeOne", { name: row.title })}
                 disabled={busy === row.id || row.stock <= 0}
                 onClick={() => void save(row, { stock: row.stock - 1 })}
               >
@@ -169,7 +170,7 @@ function StockBook() {
               <Button
                 size="icon"
                 variant="outline"
-                aria-label={`Add one ${row.title}`}
+                aria-label={t("sk.addOne", { name: row.title })}
                 disabled={busy === row.id}
                 onClick={() => void save(row, { stock: row.stock + 1 })}
               >
@@ -181,7 +182,7 @@ function StockBook() {
                 disabled={busy === row.id || row.stock === 0}
                 onClick={() => void save(row, { stock: 0 })}
               >
-                Mark out
+                {t("sk.markOut")}
               </Button>
             </div>
           </div>
@@ -189,12 +190,12 @@ function StockBook() {
         {!products.isLoading && shown.length === 0 && (
           <p className="text-sm text-muted-foreground">
             {rows.length === 0
-              ? "No products yet. Add them on the Products page."
-              : "Nothing here."}
+              ? t("sk.noProducts")
+              : t("sk.nothing")}
           </p>
         )}
         {products.isError && (
-          <p className="text-sm text-destructive">Could not load your stock. Please refresh.</p>
+          <p className="text-sm text-destructive">{t("sk.loadError")}</p>
         )}
       </div>
     </div>

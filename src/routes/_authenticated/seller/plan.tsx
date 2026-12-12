@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { useMySeller } from "@/hooks/useMySeller";
 import { formatDate, formatRWF } from "@/lib/format";
 import { useShopPlan } from "@/lib/sellerTools";
+import { useT } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/seller/plan")({
   head: () => ({ meta: [
@@ -24,21 +25,13 @@ export const Route = createFileRoute("/_authenticated/seller/plan")({
   component: PlanPage,
 });
 
-const FREE = ["Your shop page on eNkingi", "Online orders and delivery", "Products and stock book"];
-const PRO = [
-  "Everything in Free",
-  "Record shop sales (cash, MoMo, Airtel, ideni)",
-  "Ideni book with WhatsApp reminders",
-  "Sales reports and top products",
-];
-const STATUS_LABEL: Record<string, string> = {
-  pending_verification: "Waiting for check",
-  verified: "Confirmed",
-  rejected: "Not found",
-};
+const FREE = ["pl.free.1", "pl.free.2", "pl.free.3"];
+const PRO = ["pl.pro.1", "pl.pro.2", "pl.pro.3", "pl.pro.4"];
 
 function PlanPage() {
+  const { t } = useT();
   const seller = useMySeller();
+  const monthWord = (m: number) => (m === 1 ? t("st.month") : t("st.months"));
   const sellerId = seller.data?.id;
   const plan = useShopPlan(sellerId);
   const client = useQueryClient();
@@ -82,9 +75,9 @@ function PlanPage() {
   if (!seller.isLoading && !seller.data) {
     return (
       <div className="container-page py-20 text-center">
-        <h1 className="text-xl font-semibold">You don't have a storefront yet</h1>
+        <h1 className="text-xl font-semibold">{t("st.noStorefront")}</h1>
         <Button asChild className="mt-6">
-          <Link to="/become-a-seller">Register your business</Link>
+          <Link to="/become-a-seller">{t("st.registerBusiness")}</Link>
         </Button>
       </div>
     );
@@ -104,7 +97,7 @@ function PlanPage() {
       toast.error(error.message);
       return;
     }
-    toast.success("Your 30-day free trial has started");
+    toast.success(t("pl.trialStarted"));
     refresh();
   };
 
@@ -123,7 +116,7 @@ function PlanPage() {
       toast.error(error.message);
       return;
     }
-    toast.success("Payment sent. The eNkingi team will confirm it soon.");
+    toast.success(t("pl.sent"));
     setReference("");
     refresh();
   };
@@ -131,7 +124,7 @@ function PlanPage() {
   return (
     <div className="container-page max-w-3xl py-10">
       <Link to="/seller" className="text-sm text-primary">
-        ← Dashboard
+        {t("st.backToDashboard")}
       </Link>
       <h1 className="mt-2 text-2xl font-bold">eNkingi Pro</h1>
 
@@ -140,17 +133,16 @@ function PlanPage() {
           <p>
             <Badge>Pro</Badge>{" "}
             <span className="ml-2 text-sm">
-              Active until {formatDate(plan.data.until!.toISOString())} ({plan.data.daysLeft} days
-              left)
+              {t("pl.activeUntil", { date: formatDate(plan.data.until!.toISOString()), n: plan.data.daysLeft })}
             </span>
           </p>
         ) : (
           <p>
-            <Badge variant="secondary">Free</Badge>{" "}
+            <Badge variant="secondary">{t("pl.free")}</Badge>{" "}
             <span className="ml-2 text-sm text-muted-foreground">
               {plan.data?.until
-                ? `Pro ended on ${formatDate(plan.data.until.toISOString())}. Your records are kept.`
-                : "You are on the free plan."}
+                ? t("pl.ended", { date: formatDate(plan.data.until.toISOString()) })
+                : t("pl.onFree")}
             </span>
           </p>
         )}
@@ -158,11 +150,11 @@ function PlanPage() {
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
         {[
-          { name: "Free", items: FREE, price: "RWF 0" },
+          { name: t("pl.free"), items: FREE, price: "RWF 0" },
           {
             name: "Pro",
             items: PRO,
-            price: price > 0 ? `${formatRWF(price)} / month` : "Price coming soon",
+            price: price > 0 ? t("pl.perMonth", { price: formatRWF(price) }) : t("pl.priceSoon"),
           },
         ].map((tier) => (
           <div key={tier.name} className="surface-card p-5">
@@ -172,7 +164,7 @@ function PlanPage() {
               {tier.items.map((i) => (
                 <li key={i} className="flex gap-2">
                   <Check className="h-4 w-4 shrink-0 text-primary" />
-                  {i}
+                  {t(i)}
                 </li>
               ))}
             </ul>
@@ -182,22 +174,22 @@ function PlanPage() {
 
       {!plan.data?.trialUsed && (
         <div className="surface-card mt-6 flex flex-wrap items-center justify-between gap-3 p-4">
-          <p className="text-sm">Try Pro free for 30 days. No payment needed.</p>
+          <p className="text-sm">{t("pl.tryFree")}</p>
           <Button disabled={busy || plan.isLoading} onClick={() => void startTrial()}>
-            Start free trial
+            {t("pl.startTrial")}
           </Button>
         </div>
       )}
 
-      <h2 className="mt-8 text-lg font-semibold">Pay for Pro</h2>
+      <h2 className="mt-8 text-lg font-semibold">{t("pl.payTitle")}</h2>
       {price <= 0 ? (
         <p className="mt-2 text-sm text-muted-foreground">
-          Paid Pro is not open yet. The eNkingi team will announce the price soon.
+          {t("pl.notOpen")}
         </p>
       ) : (
         <form onSubmit={(e) => void submitPayment(e)} className="surface-card mt-3 space-y-4 p-4">
           <div className="space-y-2">
-            <Label>How many months?</Label>
+            <Label>{t("pl.howMany")}</Label>
             <div className="flex flex-wrap gap-2">
               {[1, 3, 6, 12].map((m) => (
                 <Button
@@ -207,13 +199,13 @@ function PlanPage() {
                   variant={months === m ? "default" : "outline"}
                   onClick={() => setMonths(m)}
                 >
-                  {m} {m === 1 ? "month" : "months"}
+                  {m} {monthWord(m)}
                 </Button>
               ))}
             </div>
           </div>
           <div className="space-y-2">
-            <Label>Pay with</Label>
+            <Label>{t("pl.payWith")}</Label>
             <div className="flex flex-wrap gap-2">
               <Button
                 type="button"
@@ -235,17 +227,15 @@ function PlanPage() {
           </div>
           {code ? (
             <p className="rounded-md bg-muted p-3 text-sm">
-              Pay <strong>{formatRWF(price * months)}</strong> to merchant code{" "}
-              <strong className="select-all">{code}</strong>, then enter the transaction ID from
-              your payment SMS.
+              {t("pl.payInstructions", { amount: formatRWF(price * months), code })}
             </p>
           ) : (
             <p className="text-sm text-destructive">
-              This payment method is not available yet. Choose the other one.
+              {t("pl.methodUnavailable")}
             </p>
           )}
           <div className="space-y-1">
-            <Label htmlFor="plan-ref">Transaction ID</Label>
+            <Label htmlFor="plan-ref">{t("pl.txid")}</Label>
             <Input
               id="plan-ref"
               maxLength={64}
@@ -254,14 +244,14 @@ function PlanPage() {
             />
           </div>
           <Button disabled={busy || !code || reference.trim().length < 3 || pending}>
-            {pending ? "A payment is already waiting for a check" : "Send payment for checking"}
+            {pending ? t("pl.waiting") : t("pl.send")}
           </Button>
         </form>
       )}
 
       {(payments.data ?? []).length > 0 && (
         <>
-          <h2 className="mt-8 text-lg font-semibold">Your payments</h2>
+          <h2 className="mt-8 text-lg font-semibold">{t("pl.yourPayments")}</h2>
           <div className="mt-3 space-y-2">
             {(payments.data ?? []).map((p) => (
               <div
@@ -269,7 +259,7 @@ function PlanPage() {
                 className="surface-card flex flex-wrap items-center justify-between gap-2 p-3 text-sm"
               >
                 <span>
-                  {formatDate(p.created_at)} · {p.months} {p.months === 1 ? "month" : "months"} ·{" "}
+                  {formatDate(p.created_at)} · {p.months} {monthWord(p.months)} ·{" "}
                   {formatRWF(Number(p.amount))}
                 </span>
                 <Badge
@@ -281,7 +271,7 @@ function PlanPage() {
                         : "secondary"
                   }
                 >
-                  {STATUS_LABEL[p.status] ?? p.status}
+                  {t(`pl.status.${p.status}`)}
                 </Badge>
               </div>
             ))}
