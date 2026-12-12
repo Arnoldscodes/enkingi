@@ -1,12 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
-export const SHOP_PAYMENT_LABEL: Record<string, string> = {
-  cash: "Cash",
-  mtn_momo: "MTN MoMo",
-  airtel_money: "Airtel Money",
-  credit: "Ideni (credit)",
-};
+/** In-shop payment methods; labels live in i18n under spay.<method>. */
+export const SHOP_PAYMENT_METHODS = ["cash", "mtn_momo", "airtel_money", "credit"] as const;
 
 /** The shop's Pro plan. Pro unlocks the sales book, ideni book and reports. */
 export function useShopPlan(sellerId: string | undefined) {

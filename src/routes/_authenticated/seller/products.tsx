@@ -26,6 +26,7 @@ import {
 import { useMySeller } from "@/hooks/useMySeller";
 import { ImageUploader } from "@/components/site/ImageUploader";
 import { formatRWF } from "@/lib/format";
+import { useT } from "@/lib/i18n";
 import type { Product } from "@/lib/types";
 
 export const Route = createFileRoute("/_authenticated/seller/products")({
@@ -74,6 +75,7 @@ function slugify(value: string) {
 }
 
 function SellerProducts() {
+  const { t } = useT();
   const seller = useMySeller();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -153,7 +155,7 @@ function SellerProducts() {
       toast.error(error.message);
       return;
     }
-    toast.success(form.id ? "Product updated" : "Product added");
+    toast.success(form.id ? t("sp.updated") : t("sp.added"));
     setOpen(false);
     void refresh();
   };
@@ -164,16 +166,16 @@ function SellerProducts() {
       toast.error(error.message);
       return;
     }
-    toast.success("Product deleted");
+    toast.success(t("sp.deleted"));
     void refresh();
   };
 
   if (!seller.isLoading && !seller.data) {
     return (
       <div className="container-page py-20 text-center">
-        <h1 className="text-xl font-semibold">Register your business first</h1>
+        <h1 className="text-xl font-semibold">{t("seller.registerFirst")}</h1>
         <Button asChild className="mt-6">
-          <Link to="/become-a-seller">Become a seller</Link>
+          <Link to="/become-a-seller">{t("seller.title")}</Link>
         </Button>
       </div>
     );
@@ -183,22 +185,22 @@ function SellerProducts() {
     <div className="container-page py-10">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">Products</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Manage your storefront catalogue.</p>
+          <h1 className="text-2xl font-bold">{t("sd.products")}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{t("sp.subtitle")}</p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
             <Button onClick={openNew}>
-              <Plus className="mr-2 h-4 w-4" /> Add product
+              <Plus className="mr-2 h-4 w-4" /> {t("sp.add")}
             </Button>
           </DialogTrigger>
           <DialogContent className="max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>{form.id ? "Edit product" : "New product"}</DialogTitle>
+              <DialogTitle>{form.id ? t("sp.edit") : t("sp.new")}</DialogTitle>
             </DialogHeader>
             <form onSubmit={save} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="title">Title</Label>
+                <Label htmlFor="title">{t("sp.title")}</Label>
                 <Input
                   id="title"
                   required
@@ -207,7 +209,7 @@ function SellerProducts() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="description">Description</Label>
+                <Label htmlFor="description">{t("sp.description")}</Label>
                 <Textarea
                   id="description"
                   rows={4}
@@ -217,7 +219,7 @@ function SellerProducts() {
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="price">Price (RWF)</Label>
+                  <Label htmlFor="price">{t("sp.price")}</Label>
                   <Input
                     id="price"
                     type="number"
@@ -228,7 +230,7 @@ function SellerProducts() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="stock">Stock quantity</Label>
+                  <Label htmlFor="stock">{t("sp.stock")}</Label>
                   <Input
                     id="stock"
                     type="number"
@@ -240,13 +242,13 @@ function SellerProducts() {
                 </div>
               </div>
               <div className="space-y-2">
-                <Label>Category</Label>
+                <Label>{t("sp.category")}</Label>
                 <Select
                   value={form.category_id}
                   onValueChange={(value) => setForm({ ...form, category_id: value })}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Choose a category" />
+                    <SelectValue placeholder={t("sp.chooseCategory")} />
                   </SelectTrigger>
                   <SelectContent>
                     {(categories.data ?? []).map((category) => (
@@ -259,7 +261,7 @@ function SellerProducts() {
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="brand">Brand</Label>
+                  <Label htmlFor="brand">{t("sp.brand")}</Label>
                   <Input
                     id="brand"
                     value={form.brand}
@@ -267,7 +269,7 @@ function SellerProducts() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="sku">SKU</Label>
+                  <Label htmlFor="sku">{t("sp.sku")}</Label>
                   <Input
                     id="sku"
                     value={form.sku}
@@ -276,15 +278,15 @@ function SellerProducts() {
                 </div>
               </div>
               <ImageUploader
-                label="Product images"
+                label={t("sp.images")}
                 bucket="product-images"
                 multiple
                 value={form.images}
                 onChange={(urls) => setForm({ ...form, images: urls })}
-                hint="Add several photos — the first one is the cover."
+                hint={t("sp.imagesHint")}
               />
               <Button type="submit" className="w-full" disabled={saving}>
-                {saving ? "Saving…" : "Save product"}
+                {saving ? t("common.saving") : t("sp.save")}
               </Button>
             </form>
           </DialogContent>
@@ -301,20 +303,20 @@ function SellerProducts() {
             </div>
             <div className="min-w-40 flex-1">
               <p className="font-medium">{product.title}</p>
-              <p className="text-xs text-muted-foreground">Stock: {product.stock}</p>
+              <p className="text-xs text-muted-foreground">{t("sp.stockShort", { n: product.stock })}</p>
             </div>
             <span className="font-semibold text-primary">{formatRWF(Number(product.price))}</span>
             <Badge variant={product.is_active ? "secondary" : "outline"}>
-              {product.is_active ? "Active" : "Hidden"}
+              {product.is_active ? t("sp.active") : t("sp.hidden")}
             </Badge>
             <div className="flex gap-1">
-              <Button variant="ghost" size="icon" aria-label="Edit" onClick={() => openEdit(product)}>
+              <Button variant="ghost" size="icon" aria-label={t("sp.editAria")} onClick={() => openEdit(product)}>
                 <Pencil className="h-4 w-4" />
               </Button>
               <Button
                 variant="ghost"
                 size="icon"
-                aria-label="Delete"
+                aria-label={t("sp.deleteAria")}
                 onClick={() => void remove(product.id)}
               >
                 <Trash2 className="h-4 w-4" />
@@ -323,7 +325,7 @@ function SellerProducts() {
           </div>
         ))}
         {(products.data ?? []).length === 0 && (
-          <p className="text-sm text-muted-foreground">No products yet. Add your first one.</p>
+          <p className="text-sm text-muted-foreground">{t("sp.empty")}</p>
         )}
       </div>
     </div>

@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { sellerEn, sellerRw } from "./i18n-seller";
 
 export type Language = "en" | "rw";
 export const LANGUAGES: { value: Language; label: string; short: string }[] = [
@@ -355,6 +356,7 @@ const en = {
   "seller.registerFirst": "Register your business first",
   "common.saved": "Saved",
   "checkout.perShop": "Delivery: RWF 1,000 per shop order. Ruyenzi only.",
+  ...sellerEn,
 };
 
 export type TranslationKey = keyof typeof en;
@@ -690,6 +692,7 @@ const rw: Record<TranslationKey, string> = {
   "seller.registerFirst": "Banza wandikishe iduka ryawe",
   "common.saved": "Byabitswe",
   "checkout.perShop": "Kukugezaho: RWF 1,000 kuri buri duka. Ruyenzi gusa.",
+  ...sellerRw,
 };
 
 const DICTIONARIES: Record<Language, Record<TranslationKey, string>> = { en, rw };
