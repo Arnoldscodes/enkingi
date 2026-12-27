@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Offline — eNkingi</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:#fff;color:#1c2722;text-align:center}
+main{padding:24px;max-width:360px}img{width:120px;height:120px}h1{font-size:22px;margin:16px 0 8px}p{line-height:1.5;margin:0 0 12px}
+button,a{display:block;box-sizing:border-box;width:100%;padding:14px;margin-top:12px;border-radius:10px;font:600 16px system-ui,sans-serif;text-decoration:none}
+button{border:0;background:#17603a;color:#fff}a{border:1px solid #17603a;color:#17603a}
+</style>
+</head>
+<body>
+<main>
+<img src="/icons/icon-192.png" alt="eNkingi">
+<h1>Nta murandasi ufite</h1>
+<p>Iyi paji ntirabikwa kuri telefone yawe. Ongera ugerageze ufite murandasi.</p>
+<p lang="en">You are offline, and this page isn't saved on your phone yet.</p>
+<button onclick="location.reload()">Ongera ugerageze / Try again</button>
+<a href="/">Ahabanza / Home</a>
+</main>
+<script>addEventListener("online",function(){location.reload()})</script>
+</body>
+</html>

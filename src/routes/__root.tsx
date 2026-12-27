@@ -20,6 +20,7 @@ import { ThemeProvider } from "@/hooks/useTheme";
 import { CookieConsent, PageViewTracker } from "@/components/site/CookieConsent";
 import { CartProvider } from "@/hooks/useCart";
 import { MobileNavigation } from "@/components/site/MobileNavigation";
+import { OfflineBanner, PwaManager } from "@/components/site/PwaManager";
 
 function NotFoundComponent() {
   return (
@@ -85,7 +86,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
+      { name: "theme-color", content: "#ffffff" },
+      { name: "mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-title", content: "eNkingi" },
       { title: "eNkingi — Trusted local marketplace in Ruyenzi" },
       {
         name: "description",
@@ -105,7 +110,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: appCss },
       { rel: "icon", type: "image/png", href: "/favicon.png?v=3" },
       { rel: "shortcut icon", type: "image/png", href: "/favicon.png?v=3" },
-      { rel: "apple-touch-icon", type: "image/png", href: "/favicon.png?v=3" },
+      { rel: "apple-touch-icon", sizes: "180x180", href: "/icons/apple-touch-icon.png" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
     ],
     scripts: [
       {
@@ -163,6 +169,7 @@ function RootComponent() {
       <AuthProvider>
       <CartProvider>
         <div className="mobile-app-shell flex min-h-screen flex-col">
+          <OfflineBanner />
           <Header />
           <main className="flex-1">
             {/* Required: nested routes render here. */}
@@ -174,6 +181,7 @@ function RootComponent() {
         <Toaster position="top-center" />
         <CookieConsent />
         <PageViewTracker />
+        <PwaManager />
       </CartProvider>
       </AuthProvider>
       </LanguageProvider>

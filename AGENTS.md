@@ -33,3 +33,5 @@
 - Pro payments: shops call submit_plan_payment (amount comes from platform_settings.pro_monthly_price; 0 = not on sale); admins confirm with review_plan_payment, which extends pro_until by 30 days per month.
 - Enforce the one-time trial through a conditional upsert and one pending Pro payment through a partial unique index; database-level atomicity prevents concurrent requests bypassing those limits.
 - Admin "Shop health" scores approved shops 0–6 (active days, weekly trend, repeat buyers, ideni repayment) → green/yellow/red, red first.
+
+- Offline support lives in public/sw.js: only allowlisted public pages, catalogue reads and shop images are saved; never add account, order, checkout, seller, admin or sign-in routes. Bump VERSION to discard old saved copies.

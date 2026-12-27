@@ -10,6 +10,13 @@ const STORAGE_KEY = "enkingi-lang";
 
 const en = {
   "common.save": "Save",
+  "pwa.offline": "You're offline. Showing saved pages; prices and stock may have changed.",
+  "pwa.installTitle": "Get the eNkingi app",
+  "pwa.installBody": "Add eNkingi to your phone. It opens faster and saved pages work without internet.",
+  "pwa.iosSteps": "Tap the Share button, then choose Add to Home Screen.",
+  "pwa.install": "Install",
+  "pwa.later": "Not now",
+  "pwa.gotIt": "Got it",
   "mobile.navigation": "Shopping navigation",
   "mobile.home": "Home",
   "mobile.categories": "Categories",
@@ -363,6 +370,13 @@ export type TranslationKey = keyof typeof en;
 
 const rw: Record<TranslationKey, string> = {
   "common.save": "Bika",
+  "pwa.offline": "Nta murandasi ufite. Urareba paji zabitswe; ibiciro n'ibihari bishobora kuba byarahindutse.",
+  "pwa.installTitle": "Shyira eNkingi kuri telefone",
+  "pwa.installBody": "Shyira eNkingi kuri telefone yawe. Ifunguka vuba kandi paji zabitswe zikora nta murandasi.",
+  "pwa.iosSteps": "Kanda buto ya Share, hanyuma uhitemo Add to Home Screen.",
+  "pwa.install": "Shyiramo",
+  "pwa.later": "Ntabwo ari ubu",
+  "pwa.gotIt": "Ndabyumvise",
   "mobile.navigation": "Aho wahitamo guhaha",
   "mobile.home": "Ahabanza",
   "mobile.categories": "Ibyiciro",

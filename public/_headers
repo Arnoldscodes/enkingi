@@ -1,0 +1,4 @@
+/sw.js
+  cache-control: no-cache
+/manifest.webmanifest
+  content-type: application/manifest+json

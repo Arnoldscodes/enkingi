@@ -28,7 +28,9 @@ export async function enablePushNotifications(userId: string) {
   }
 
   const registration = await navigator.serviceWorker.register(
-    "/firebase-messaging-sw.js"
+    "/firebase-messaging-sw.js",
+    // Its own scope, so it does not replace the offline worker (/sw.js).
+    { scope: "/firebase-cloud-messaging-push-scope" }
   );
 
   const messaging = getMessaging(firebaseApp);
