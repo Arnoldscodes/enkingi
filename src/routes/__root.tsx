@@ -114,7 +114,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         rel: "apple-touch-icon",
         sizes: "180x180",
-        href: isFestive() ? "/icons/apple-touch-icon-festive.png" : "/icons/apple-touch-icon.png",
+        href: isFestive() ? "/icons/apple-touch-icon-festive-2.png" : "/icons/apple-touch-icon.png",
       },
       { rel: "manifest", href: "/manifest.webmanifest" },
     ],
