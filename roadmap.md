@@ -26,4 +26,4 @@
 # Dashboard authentication and roles
 - [x] Keep dashboard routes behind sign-in; verify seller ownership policies and public product/category reads.
 - [x] Require the admin role before the admin dashboard loads and remove automatic admin sign-up grants.
-- [ ] Assign the requested admin account once the owner provides its email.
+- [x] Assign the requested admin account (enkingientreprise@gmail.com) the admin role.
