@@ -111,7 +111,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: appCss },
       { rel: "icon", type: "image/png", href: isFestive() ? "/favicon-festive.png" : "/favicon.png?v=3" },
       { rel: "shortcut icon", type: "image/png", href: isFestive() ? "/favicon-festive.png" : "/favicon.png?v=3" },
-      { rel: "apple-touch-icon", sizes: "180x180", href: "/icons/apple-touch-icon.png" },
+      {
+        rel: "apple-touch-icon",
+        sizes: "180x180",
+        href: isFestive() ? "/icons/apple-touch-icon-festive.png" : "/icons/apple-touch-icon.png",
+      },
       { rel: "manifest", href: "/manifest.webmanifest" },
     ],
     scripts: [
