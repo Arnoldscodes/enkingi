@@ -22,6 +22,7 @@ import { CartProvider } from "@/hooks/useCart";
 import { MobileNavigation } from "@/components/site/MobileNavigation";
 import { OfflineBanner, PwaManager } from "@/components/site/PwaManager";
 import { isFestive } from "@/lib/festive";
+import { FestiveSplash, festiveStartupLinks } from "@/components/site/FestiveSplash";
 
 function NotFoundComponent() {
   return (
@@ -116,6 +117,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         sizes: "180x180",
         href: isFestive() ? "/icons/apple-touch-icon-festive-2.png" : "/icons/apple-touch-icon.png",
       },
+      ...festiveStartupLinks(),
       { rel: "manifest", href: "/manifest.webmanifest" },
     ],
     scripts: [
@@ -157,6 +159,7 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
+        <FestiveSplash />
         {children}
         <Scripts />
       </body>

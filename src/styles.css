@@ -203,3 +203,46 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Holiday opening screen: installed app only, fades out by itself. */
+.festive-splash {
+  display: none;
+}
+
+@media (display-mode: standalone) {
+  .festive-splash {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(120% 70% at 50% 45%, #0c5236 0%, #063321 55%, #021710 100%);
+    color: #fff;
+    pointer-events: none;
+    animation: festive-splash-out 0.35s ease-in 1.1s forwards;
+  }
+
+  /* A background, not an <img>, so website visitors never download it. */
+  .festive-splash i {
+    width: min(82vw, 360px);
+    aspect-ratio: 1;
+    background: url("/images/festive/splash-logo.webp") center / contain no-repeat;
+  }
+
+  .festive-splash span {
+    margin-top: -14px;
+    font-size: 40px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+}
+
+@keyframes festive-splash-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
