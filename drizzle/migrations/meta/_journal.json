@@ -85,6 +85,13 @@
       "when": 1796976556134,
       "tag": "0011_protect_pro_trial_and_pending_payments",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798583202596,
+      "tag": "0012_remove_signup_admin_auto_grant",
+      "breakpoints": true
     }
   ]
 }

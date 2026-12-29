@@ -19,6 +19,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [roles, setRoles] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
+  const [rolesLoading, setRolesLoading] = useState(true);
 
   useEffect(() => {
     const { data: sub } = supabase.auth.onAuthStateChange((event, next) => {
@@ -36,17 +37,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const userId = session?.user.id ?? null;
 
   useEffect(() => {
+    setRoles([]);
     if (!userId) {
-      setRoles([]);
+      setRolesLoading(false);
       return;
     }
     let cancelled = false;
+    setRolesLoading(true);
     void supabase
       .from("user_roles")
       .select("role")
       .eq("user_id", userId)
-      .then(({ data }) => {
-        if (!cancelled) setRoles((data ?? []).map((r) => r.role as string));
+      .then(({ data, error }) => {
+        if (cancelled) return;
+        setRoles(error ? [] : (data ?? []).map((r) => r.role as string));
+        setRolesLoading(false);
       });
     return () => {
       cancelled = true;
@@ -58,14 +63,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user: session?.user ?? null,
       session,
       roles,
-      loading,
+      loading: loading || rolesLoading,
       isSeller: roles.includes("seller"),
       isAdmin: roles.includes("admin"),
       signOut: async () => {
         await supabase.auth.signOut();
       },
     }),
-    [session, roles, loading],
+    [session, roles, loading, rolesLoading],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

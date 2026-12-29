@@ -35,3 +35,4 @@
 - Admin "Shop health" scores approved shops 0–6 (active days, weekly trend, repeat buyers, ideni repayment) → green/yellow/red, red first.
 
 - Offline support lives in public/sw.js: only allowlisted public pages, catalogue reads and shop images are saved; never add account, order, checkout, seller, admin or sign-in routes. Bump VERSION to discard old saved copies.
+- Dashboard access uses Supabase Auth and public.user_roles; new sign-ups receive customer access (or seller after registering a shop), never automatic admin, while public catalogue reads stay open. Why: privileges must not be self-assigned.
