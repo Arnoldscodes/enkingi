@@ -13,7 +13,7 @@ export function Footer() {
       <div className="container-page grid gap-8 py-12 md:grid-cols-4">
         <div>
           <div className="flex items-center gap-2">
-            <BrandMark className="h-9 w-9" />
+            <BrandMark festive className="h-9 w-9" />
             <span className="text-lg font-semibold">eNkingi</span>
           </div>
           <p className="mt-3 text-sm text-muted-foreground">

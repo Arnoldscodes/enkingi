@@ -68,7 +68,7 @@ export function Header() {
     <header className="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur">
       <div className="container-page grid h-16 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 md:flex md:gap-4">
         <Link to="/" className="flex min-w-0 items-center gap-2 md:shrink-0">
-          <BrandMark className="h-9 w-9" />
+          <BrandMark festive className="h-9 w-9" />
           <span className="truncate text-lg font-semibold tracking-tight">eNkingi</span>
         </Link>
 
@@ -162,7 +162,7 @@ export function Header() {
             </SheetTrigger>
             <SheetContent side="right" className="w-72">
               <div className="mb-4 flex items-center gap-2">
-                <BrandMark className="h-8 w-8" />
+                <BrandMark festive className="h-8 w-8" />
                 <SheetTitle>eNkingi</SheetTitle>
               </div>
               <div className="flex flex-col gap-1">

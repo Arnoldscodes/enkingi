@@ -21,6 +21,7 @@ import { CookieConsent, PageViewTracker } from "@/components/site/CookieConsent"
 import { CartProvider } from "@/hooks/useCart";
 import { MobileNavigation } from "@/components/site/MobileNavigation";
 import { OfflineBanner, PwaManager } from "@/components/site/PwaManager";
+import { isFestive } from "@/lib/festive";
 
 function NotFoundComponent() {
   return (
@@ -108,8 +109,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", type: "image/png", href: "/favicon.png?v=3" },
-      { rel: "shortcut icon", type: "image/png", href: "/favicon.png?v=3" },
+      { rel: "icon", type: "image/png", href: isFestive() ? "/favicon-festive.png" : "/favicon.png?v=3" },
+      { rel: "shortcut icon", type: "image/png", href: isFestive() ? "/favicon-festive.png" : "/favicon.png?v=3" },
       { rel: "apple-touch-icon", sizes: "180x180", href: "/icons/apple-touch-icon.png" },
       { rel: "manifest", href: "/manifest.webmanifest" },
     ],
