@@ -1,0 +1,14 @@
+import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { supabase } from "@/integrations/supabase/client";
+
+export const Route = createFileRoute("/_authenticated/seller")({
+  beforeLoad: async ({ context }) => {
+    const { data, error } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", context.user.id)
+      .in("role", ["seller", "admin"]);
+    if (error || !data?.length) throw redirect({ to: "/" });
+  },
+  component: () => <Outlet />,
+});

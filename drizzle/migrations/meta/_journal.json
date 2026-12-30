@@ -92,6 +92,13 @@
       "when": 1798583202596,
       "tag": "0012_remove_signup_admin_auto_grant",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798622802275,
+      "tag": "0013_protect_role_assignment_privileges",
+      "breakpoints": true
     }
   ]
 }

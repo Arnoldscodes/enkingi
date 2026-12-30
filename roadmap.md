@@ -27,3 +27,9 @@
 - [x] Keep dashboard routes behind sign-in; verify seller ownership policies and public product/category reads.
 - [x] Require the admin role before the admin dashboard loads and remove automatic admin sign-up grants.
 - [x] Assign the requested admin account (enkingientreprise@gmail.com) the admin role.
+
+# Dashboard route access audit
+- [x] Gate every seller page by role before its content or queries mount; preserve the public shopping flow.
+- [x] Clear private cached data on sign-out and recheck route access after session changes.
+- [ ] Verify database ownership and blocked admin self-assignment with direct access checks.
+- [ ] Test every admin/seller route as visitor, customer, seller and admin and report each result.

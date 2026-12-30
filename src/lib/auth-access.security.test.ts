@@ -15,6 +15,25 @@ test("new accounts no longer receive admin through signup triggers", () => {
   assert.match(signupSafety, /DROP FUNCTION IF EXISTS public\.grant_admin_for_enkingi_email\(\)/);
 });
 
+test("all seller routes inherit a role guard before their components or queries run", () => {
+  const guard = readFileSync(new URL("../routes/_authenticated/seller/route.tsx", import.meta.url), "utf8");
+  assert.match(guard, /beforeLoad:[\s\S]*\.eq\("user_id", context\.user\.id\)/);
+  assert.match(guard, /\.in\("role", \["seller", "admin"\]\)/);
+  assert.match(guard, /if \(error \|\| !data\?\.length\) throw redirect/);
+  assert.match(guard, /component: \(\) => <Outlet \/>/);
+});
+
+test("role writes are denied at the privilege layer as well as by row policies", () => {
+  const migration = readFileSync(new URL("../../drizzle/migrations/0013_protect_role_assignment_privileges.sql", import.meta.url), "utf8");
+  assert.match(migration, /REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON public\.user_roles FROM PUBLIC, anon, authenticated/);
+  assert.match(migration, /ALTER TABLE public\.user_roles ENABLE ROW LEVEL SECURITY/);
+});
+
+test("sign-out cancels queries and clears private cache before ending the session", () => {
+  const provider = readFileSync(new URL("../hooks/useAuth.tsx", import.meta.url), "utf8");
+  assert.match(provider, /signOut: async \(\) => \{\s*await queryClient\.cancelQueries\(\);\s*queryClient\.clear\(\);\s*await supabase\.auth\.signOut\(\);\s*await router\.navigate\(\{ to: "\/auth", replace: true \}\)/);
+});
+
 function publicRequest() {
   const url = process.env['VITE_SUPABASE_URL'];
   const key = process.env['VITE_SUPABASE_PUBLISHABLE_KEY'];
@@ -47,4 +66,13 @@ test("guests cannot read roles or assign themselves admin", async () => {
     body: JSON.stringify({ user_id: randomUUID(), role: "admin" }),
   });
   assert.ok(write.status === 401 || write.status === 403, `Guest admin assignment must be denied, got ${write.status}`);
+});
+
+test("logged-out visitors cannot read private dashboard records", async () => {
+  const { url, headers } = publicRequest();
+  for (const table of ["orders", "order_items", "profiles", "applications", "contact_messages", "analytics_events"]) {
+    const response = await fetch(`${url}/${table}?select=id&limit=1`, { headers });
+    if (response.ok) assert.deepEqual(await response.json(), [], `${table} must hide private rows`);
+    else assert.ok([401, 403].includes(response.status), `${table} must deny guest reads`);
+  }
 });
