@@ -100,6 +100,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "Shop from verified small businesses in Ruyenzi, Kigali. Fair prices, trusted sellers, fast local delivery.",
       },
       { name: "author", content: "eNkingi" },
+      { name: "business-profile-verification", content: "h7FkdNBczRicuRm6A9R0dBPieB0Rjpiarb37YEaE8Vo" },
       { property: "og:title", content: "eNkingi — Trusted local marketplace in Ruyenzi" },
       {
         property: "og:description",
