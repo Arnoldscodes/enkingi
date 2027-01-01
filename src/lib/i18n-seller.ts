@@ -37,6 +37,19 @@ export const sellerEn = {
   "sd.latestOrders": "Latest orders",
   "sd.noOrders": "No orders yet.",
 
+  // Order notifications
+  "push.title": "Know when someone buys",
+  "push.body": "Get a message on this phone for every new order, and a reminder each week to update your shop.",
+  "push.turnOn": "Turn on notifications",
+  "push.turnOff": "Turn off",
+  "push.on": "Order notifications are on for this phone",
+  "push.test": "Send a test",
+  "push.testSent": "Test sent. It should arrive in a few seconds.",
+  "push.turnedOff": "Notifications are off for this phone",
+  "push.blocked": "Notifications are blocked. Open this site's settings in your browser, allow notifications, then come back.",
+  "push.iphone": "On iPhone: tap Share, then Add to Home Screen. Open eNkingi from your Home Screen and turn this on there.",
+  "push.failed": "That didn't work. Check your internet and try again.",
+
   // Products
   "sp.subtitle": "Manage your storefront catalogue.",
   "sp.add": "Add product",
@@ -216,6 +229,19 @@ export const sellerRw: Record<SellerKey, string> = {
   "sd.pendingOrders": "Ibitegereje gusubizwa",
   "sd.latestOrders": "Ibyatumijwe vuba",
   "sd.noOrders": "Nta kintu kiratumizwa.",
+
+  // Order notifications
+  "push.title": "Menya igihe umukiriya aguze",
+  "push.body": "Uzajya ubona ubutumwa kuri iyi telefone igihe umukiriya aguze, n'ubukwibutsa buri cyumweru kuvugurura iduka ryawe.",
+  "push.turnOn": "Emera ubutumwa",
+  "push.turnOff": "Bihagarike",
+  "push.on": "Ubutumwa bw'ibyatumijwe burakora kuri iyi telefone",
+  "push.test": "Gerageza",
+  "push.testSent": "Ubutumwa bw'igerageza bwoherejwe. Burahagera mu masegonda make.",
+  "push.turnedOff": "Ubutumwa bwahagaritswe kuri iyi telefone",
+  "push.blocked": "Ubutumwa burafunze. Fungura igenamiterere ry'uru rubuga muri browser yawe, wemere ubutumwa, hanyuma ugaruke.",
+  "push.iphone": "Kuri iPhone: kanda Share, uhitemo Add to Home Screen. Fungura eNkingi uhereye kuri Home Screen, abe ari ho ubyemerera.",
+  "push.failed": "Ntibyakunze. Reba interineti yawe wongere ugerageze.",
 
   // Products
   "sp.subtitle": "Tunganya ibicuruzwa biri mu iduka ryawe.",

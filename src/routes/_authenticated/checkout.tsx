@@ -13,6 +13,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useCart } from "@/hooks/useCart";
 import { formatRWF } from "@/lib/format";
 import { useT, categoryName } from "@/lib/i18n";
+import { sendWaitingPushes } from "@/lib/pushNotifications";
 import { DELIVERY_FEE, needsTransactionId } from "@/lib/marketplace";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -104,6 +105,7 @@ function CheckoutPage() {
       if (error) throw error;
       const firstOrderId = orderIds?.[0];
       if (!firstOrderId) throw new Error(t("checkout.failed"));
+      sendWaitingPushes();
       track("purchase", { quantity: items.length, value: orderTotal });
       await invalidate();
       toast.success(t("checkout.success"));

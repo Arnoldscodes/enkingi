@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { clearSavedData } from "@/lib/pwa";
+import { disablePush } from "@/lib/pushNotifications";
 
 interface AuthState {
   user: User | null;
@@ -82,6 +83,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isSeller: roles.includes("seller"),
       isAdmin: roles.includes("admin"),
       signOut: async () => {
+        // A shared phone must not keep showing this shop's orders. Never let it hold up signing out.
+        await Promise.race([
+          disablePush().catch(() => undefined),
+          new Promise((resolve) => setTimeout(resolve, 3000)),
+        ]);
         await queryClient.cancelQueries();
         queryClient.clear();
         await supabase.auth.signOut();

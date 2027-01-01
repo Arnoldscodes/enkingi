@@ -9,6 +9,7 @@ import { formatRWF } from "@/lib/format";
 import type { Order } from "@/lib/types";
 import { useShopPlan } from "@/lib/sellerTools";
 import { useT } from "@/lib/i18n";
+import { OrderAlerts } from "@/components/seller/OrderAlerts";
 
 export const Route = createFileRoute("/_authenticated/seller/")({
   head: () => ({
@@ -120,6 +121,8 @@ function SellerDashboard() {
           </Button>
         </div>
       </div>
+
+      <OrderAlerts />
 
       <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-5">
         {[
