@@ -99,6 +99,34 @@ async def main():
                 await expect(page).to_have_url(BASE+'/auth')
                 await expect(page.get_by_role('heading',name='Welcome to eNkingi',exact=True)).to_be_visible()
                 print('PASS visitor: product/shop details public; checkout retains sign-in requirement')
+            if MODE=='admin':
+                # Only add and delete a cart row belonging to this temporary account.
+                status,items=await api('products?select=id&is_active=eq.true&stock=gt.0&limit=1')
+                assert status==200 and items
+                status,cart=await api('cart_items','POST',{'user_id':uid,'product_id':items[0]['id'],'quantity':1})
+                assert status==201 and len(cart)==1
+                try:
+                    await page.goto(BASE+'/checkout',wait_until='domcontentloaded')
+                    await expect(page.get_by_role('heading',name='Checkout',exact=True)).to_be_visible()
+                    await expect(page.get_by_label('Area in Ruyenzi',exact=True)).to_have_value('Ruyenzi')
+                    await expect(page.get_by_label('Landmark',exact=True)).to_be_visible()
+                    await expect(page.get_by_role('radio',name='MTN MoMo',exact=True)).to_be_visible()
+                    print('PASS signed-in checkout: cart, delivery and payment form; no order placed')
+                finally:
+                    status,_=await api('cart_items?id=eq.'+cart[0]['id'],'DELETE')
+                    assert status==200
+                await page.goto(BASE+'/admin',wait_until='domcontentloaded')
+                await expect(page.get_by_role('heading',name='Admin console',exact=True)).to_be_visible()
+                await expect(page.get_by_role('button',name='Reject optional',exact=True)).to_be_visible()
+                await page.get_by_role('button',name='Reject optional',exact=True).click()
+                await page.get_by_role('button',name='Account',exact=True).click()
+                await page.get_by_role('menuitem',name='Sign out',exact=True).click()
+                await expect(page).to_have_url(BASE+'/auth')
+                await expect(page.get_by_role('heading',name='Welcome to eNkingi',exact=True)).to_be_visible()
+                await page.go_back(wait_until='domcontentloaded')
+                await expect(page).to_have_url(BASE+'/auth')
+                await expect(page.get_by_role('heading',name='Admin console',exact=True)).to_have_count(0)
+                print('PASS sign-out: login redirect, Back cannot restore dashboard')
             assert not errors,errors
         except Exception:
             print('FAILED',MODE,page.url);print(await page.locator('body').aria_snapshot());await page.screenshot(path=str(Path(__file__).with_name('failure.png')));raise

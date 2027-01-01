@@ -31,5 +31,5 @@
 # Dashboard route access audit
 - [x] Gate every seller page by role before its content or queries mount; preserve the public shopping flow.
 - [x] Clear private cached data on sign-out and recheck route access after session changes.
-- [ ] Verify database ownership and blocked admin self-assignment with direct access checks.
-- [ ] Test every admin/seller route as visitor, customer, seller and admin and report each result.
+- [x] Verify database ownership and blocked admin self-assignment with direct access checks; remove all temporary test records.
+- [x] Test all ten admin/seller routes as visitor, customer, seller and admin; verify sign-out/history, public catalogue/details/cart and signed-in checkout without placing an order. All 24 regression tests passed.
