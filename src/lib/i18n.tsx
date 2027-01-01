@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { sellerEn, sellerRw } from "./i18n-seller";
+import { syncPushLanguage } from "./pushNotifications";
 
 export type Language = "en" | "rw";
 export const LANGUAGES: { value: Language; label: string; short: string }[] = [
@@ -741,6 +742,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const setLang = useCallback((next: Language) => {
     setLangState(next);
     window.localStorage.setItem(STORAGE_KEY, next);
+    void syncPushLanguage(next).catch(() => undefined);
   }, []);
 
   const value = useMemo<I18nState>(

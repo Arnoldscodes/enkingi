@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell, BellRing } from "lucide-react";
 import { toast } from "sonner";
@@ -10,17 +10,24 @@ import {
   enablePush,
   getPushState,
   sendTestPush,
+  syncPushLanguage,
   type PushState,
 } from "@/lib/pushNotifications";
 
 /** Lets a shop owner turn on order notifications for this phone or computer. */
 export function OrderAlerts() {
-  const { t } = useT();
+  const { t, lang } = useT();
   const { user } = useAuth();
   const client = useQueryClient();
   const [busy, setBusy] = useState(false);
   const key = ["push-state", user?.id];
   const state = useQuery({ queryKey: key, enabled: !!user, queryFn: getPushState, retry: false });
+
+  // Covers a language switch made anywhere on the site, also one made while offline.
+  const isOn = state.data === "on";
+  useEffect(() => {
+    if (isOn) void syncPushLanguage(lang).catch(() => undefined);
+  }, [isOn, lang]);
 
   const run = async (action: () => Promise<PushState | void>, done?: string) => {
     if (busy) return;
@@ -94,7 +101,7 @@ export function OrderAlerts() {
           disabled={busy}
           onClick={() =>
             run(async () => {
-              const next = await enablePush();
+              const next = await enablePush(lang);
               if (next === "on") toast.success(t("push.on"));
               return next;
             })

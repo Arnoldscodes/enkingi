@@ -39,7 +39,7 @@ function keyBytes(): Uint8Array<ArrayBuffer> {
 }
 
 /** Must run from a tap: browsers only show the permission question then. */
-export async function enablePush(): Promise<PushState> {
+export async function enablePush(lang: string): Promise<PushState> {
   const permission = await Notification.requestPermission();
   if (permission !== "granted") return permission === "denied" ? "blocked" : "off";
   const registration = await navigator.serviceWorker.ready;
@@ -57,9 +57,18 @@ export async function enablePush(): Promise<PushState> {
     _endpoint: endpoint,
     _p256dh: keys?.["p256dh"],
     _auth: keys?.["auth"],
+    _lang: lang,
   });
   await sendTestPush().catch(() => undefined);
   return "on";
+}
+
+/** Messages follow the site's language. Does nothing when this device has no notifications. */
+export async function syncPushLanguage(lang: string): Promise<void> {
+  if (!("serviceWorker" in navigator)) return;
+  const subscription = await currentSubscription();
+  if (subscription)
+    await call("set_push_language", { _endpoint: subscription.endpoint, _lang: lang });
 }
 
 export async function disablePush(): Promise<void> {

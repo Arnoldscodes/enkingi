@@ -13,31 +13,47 @@ interface QueuedMessage {
   kind: "order" | "weekly" | "test";
   order_number: string | null;
   total: number | null;
-  devices: Device[];
+  devices: (Device & { lang: Language })[];
 }
 
-/** What shop owners see on their phone. Customer names and phone numbers are never included. */
-export function messageFor(item: Pick<QueuedMessage, "kind" | "order_number" | "total">) {
+type Language = "rw" | "en";
+
+/** What shop owners see, in the language they use on eNkingi.
+ *  Customer names and phone numbers are never included. */
+export function messageFor(
+  item: Pick<QueuedMessage, "kind" | "order_number" | "total">,
+  lang: Language,
+) {
+  const en = lang === "en";
   if (item.kind === "order") {
     const total = Math.round(Number(item.total ?? 0)).toLocaleString("en-US");
     return {
-      title: "Wabonye umukiriya mushya!",
-      body: `Ibyatumijwe ${item.order_number}: RWF ${total}. Kanda hano ubirebe.`,
+      lang,
+      title: en ? "You have a new customer!" : "Wabonye umukiriya mushya!",
+      body: en
+        ? `Order ${item.order_number}: RWF ${total}. Tap to see it.`
+        : `Ibyatumijwe ${item.order_number}: RWF ${total}. Kanda hano ubirebe.`,
       url: "/seller/orders",
       tag: `order-${item.order_number}`,
     };
   }
   if (item.kind === "weekly") {
     return {
-      title: "Reba ku iduka ryawe",
-      body: "Ongeramo ibibura n'ibyo waranguye, kandi uvugurure ibiciro.",
+      lang,
+      title: en ? "Check your shop" : "Reba ku iduka ryawe",
+      body: en
+        ? "Add what's missing and what you've just stocked, and update your prices."
+        : "Ongeramo ibibura n'ibyo waranguye, kandi uvugurure ibiciro.",
       url: "/seller/products",
       tag: "weekly",
     };
   }
   return {
-    title: "Byakunze!",
-    body: "Uzajya umenyeshwa hano igihe umukiriya aguze mu iduka ryawe.",
+    lang,
+    title: en ? "It works!" : "Byakunze!",
+    body: en
+      ? "You'll get a message here when a customer buys from your shop."
+      : "Uzajya umenyeshwa hano igihe umukiriya aguze mu iduka ryawe.",
     url: "/seller",
     tag: "test",
   };
@@ -74,10 +90,13 @@ export async function sendWaitingMessages(): Promise<void> {
   const gone: string[] = [];
   await Promise.all(
     queue.map(async (item) => {
-      const message = JSON.stringify(messageFor(item));
       const results = await Promise.all(
         item.devices.map(async (device) => {
-          const result = await sendPush(device, message, keys);
+          const result = await sendPush(
+            device,
+            JSON.stringify(messageFor(item, device.lang)),
+            keys,
+          );
           if (result === "gone") gone.push(device.endpoint);
           return result;
         }),

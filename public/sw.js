@@ -192,7 +192,7 @@ self.addEventListener("push", (event) => {
       body: message.body || "",
       icon: "/icons/icon-192.png",
       tag: message.tag,
-      lang: "rw",
+      lang: message.lang || "rw",
       data: { url: message.url || "/seller" },
     }),
   );

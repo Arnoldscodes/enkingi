@@ -8,6 +8,7 @@ CREATE TABLE public.push_subscriptions (
   endpoint text NOT NULL UNIQUE,
   p256dh text NOT NULL,
   auth text NOT NULL,
+  lang text NOT NULL DEFAULT 'rw' CHECK (lang IN ('rw','en')),
   created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX push_subscriptions_user_idx ON public.push_subscriptions(user_id);
@@ -37,7 +38,7 @@ ALTER TABLE public.push_sender ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.push_subscriptions, public.push_outbox, public.push_sender FROM PUBLIC, anon, authenticated;
 
 -- Saves this device for the signed-in person. A shared phone moves to whoever turned it on last.
-CREATE FUNCTION public.save_push_subscription(_endpoint text, _p256dh text, _auth text)
+CREATE FUNCTION public.save_push_subscription(_endpoint text, _p256dh text, _auth text, _lang text)
 RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE me uuid := auth.uid();
 BEGIN
@@ -47,9 +48,9 @@ BEGIN
   IF length(_endpoint) > 1000 OR _endpoint !~ '^https://(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|web\.push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)/'
     THEN RAISE EXCEPTION 'This browser is not supported'; END IF;
   IF _p256dh !~ '^[A-Za-z0-9_-]{80,100}$' OR _auth !~ '^[A-Za-z0-9_-]{16,32}$' THEN RAISE EXCEPTION 'Invalid device'; END IF;
-  INSERT INTO push_subscriptions(user_id, endpoint, p256dh, auth)
-  VALUES (me, _endpoint, _p256dh, _auth)
-  ON CONFLICT (endpoint) DO UPDATE SET user_id = me, p256dh = EXCLUDED.p256dh, auth = EXCLUDED.auth;
+  INSERT INTO push_subscriptions(user_id, endpoint, p256dh, auth, lang)
+  VALUES (me, _endpoint, _p256dh, _auth, CASE WHEN _lang = 'en' THEN 'en' ELSE 'rw' END)
+  ON CONFLICT (endpoint) DO UPDATE SET user_id = me, p256dh = EXCLUDED.p256dh, auth = EXCLUDED.auth, lang = EXCLUDED.lang;
   -- Keep the ten newest devices per person.
   DELETE FROM push_subscriptions WHERE user_id = me AND id NOT IN (
     SELECT id FROM push_subscriptions WHERE user_id = me ORDER BY (endpoint = _endpoint) DESC, created_at DESC LIMIT 10);
@@ -58,6 +59,13 @@ END $$;
 CREATE FUNCTION public.remove_push_subscription(_endpoint text)
 RETURNS void LANGUAGE sql SECURITY DEFINER SET search_path = public AS $$
   DELETE FROM push_subscriptions WHERE endpoint = _endpoint AND user_id = auth.uid();
+$$;
+
+-- Called when someone switches the site's language, so their messages switch too.
+CREATE FUNCTION public.set_push_language(_endpoint text, _lang text)
+RETURNS void LANGUAGE sql SECURITY DEFINER SET search_path = public AS $$
+  UPDATE push_subscriptions SET lang = CASE WHEN _lang = 'en' THEN 'en' ELSE 'rw' END
+  WHERE endpoint = _endpoint AND user_id = auth.uid();
 $$;
 
 CREATE FUNCTION public.has_push_subscription(_endpoint text)
@@ -124,7 +132,7 @@ BEGIN
   )
   SELECT coalesce(jsonb_agg(jsonb_build_object(
     'id', c.id, 'kind', c.kind, 'order_number', r.order_number, 'total', r.total,
-    'devices', (SELECT jsonb_agg(jsonb_build_object('endpoint', d.endpoint, 'p256dh', d.p256dh, 'auth', d.auth))
+    'devices', (SELECT jsonb_agg(jsonb_build_object('endpoint', d.endpoint, 'p256dh', d.p256dh, 'auth', d.auth, 'lang', d.lang))
                 FROM push_subscriptions d WHERE d.user_id = c.user_id))), '[]'::jsonb)
   INTO result FROM claimed c LEFT JOIN orders r ON r.id = c.order_id;
   RETURN result;
@@ -138,10 +146,10 @@ BEGIN
   DELETE FROM push_subscriptions WHERE endpoint = ANY(_gone);
 END $$;
 
-REVOKE ALL ON FUNCTION public.save_push_subscription(text,text,text), public.remove_push_subscription(text),
-  public.has_push_subscription(text), public.queue_test_push(), public.queue_order_push(), public.check_push_secret(text),
+REVOKE ALL ON FUNCTION public.save_push_subscription(text,text,text,text), public.remove_push_subscription(text),
+  public.has_push_subscription(text), public.set_push_language(text,text), public.queue_test_push(), public.queue_order_push(), public.check_push_secret(text),
   public.claim_push_batch(text), public.finish_push_batch(text,uuid[],text[]) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.save_push_subscription(text,text,text), public.remove_push_subscription(text),
-  public.has_push_subscription(text), public.queue_test_push() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.save_push_subscription(text,text,text,text), public.remove_push_subscription(text),
+  public.has_push_subscription(text), public.set_push_language(text,text), public.queue_test_push() TO authenticated;
 -- The sender uses the public API key; these two refuse every call without the secret.
 GRANT EXECUTE ON FUNCTION public.claim_push_batch(text), public.finish_push_batch(text,uuid[],text[]) TO anon;
