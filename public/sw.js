@@ -178,3 +178,42 @@ self.addEventListener("message", (event) => {
     event.waitUntil(caches.delete(DATA));
   }
 });
+
+// Order notifications and the weekly reminder for shop owners.
+self.addEventListener("push", (event) => {
+  let message = {};
+  try {
+    message = event.data ? event.data.json() : {};
+  } catch {
+    /* an unreadable message still shows a notification, as browsers require */
+  }
+  event.waitUntil(
+    self.registration.showNotification(message.title || "eNkingi", {
+      body: message.body || "",
+      icon: "/icons/icon-192.png",
+      tag: message.tag,
+      lang: message.lang || "rw",
+      data: { url: message.url || "/seller" },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || "/seller", self.location.origin);
+  if (target.origin !== self.location.origin) return;
+  event.waitUntil(
+    (async () => {
+      const open = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      for (const client of open) {
+        try {
+          await client.focus();
+          if (await client.navigate(target.href)) return;
+        } catch {
+          /* this window cannot be reused */
+        }
+      }
+      await self.clients.openWindow(target.href);
+    })(),
+  );
+});
